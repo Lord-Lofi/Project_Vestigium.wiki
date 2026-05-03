@@ -20,9 +20,13 @@ Atmosphere tasks are stored as a named `BukkitRunnable` field and cancelled on s
 `CaveMobManager` applies modifiers to mobs that spawn underground:
 
 - Increased base HP for mobs spawning below y=0
-- Cave spiders in deep caves have a chance to apply Poison II instead of Poison I
-- Silverfish in ancient structures are always hostile (no dormant state)
-- Skeleton variants in deep slate caves have a 5% chance of the Sculk-Infested variant (see [VestigiumMobs](VestigiumMobs))
+Three rare variants of naturally-spawning cave mobs. All tagged via PDC `vestigium:cave_mob_variant`.
+
+| Variant ID | Base Mob | Chance | Spawn Condition | Behaviour |
+|---|---|---|---|---|
+| `crystalback_spider` | Cave Spider | 3% | Any underground | Applies Poison II (3s) on hit; drops 2 amethyst shards |
+| `deep_sentinel` | Zombie | 1% | Below Y=0 | +50% HP; drops 3 iron nuggets |
+| `echo_shrieker` | Skeleton | 0.5% | Below Y=−40 | Glowing; on death plays Warden death sound and adds +3 omen |
 
 ---
 

@@ -15,6 +15,8 @@ Rare variants of vanilla mobs that spawn naturally (NATURAL or CHUNK_GEN reason)
 | **Tide-Touched Drowned** | 3% | Drops nautilus shell on death |
 | **Void Walker Enderman** | 0.5% | +30% movement speed, teleports the last player who struck it on each hit |
 
+Biome-specific variants (caves, nether, ocean, end) are managed by their respective dimension modules — see [VestigiumCaves](VestigiumCaves), [VestigiumNether](VestigiumNether), [VestigiumOcean](VestigiumOcean), [VestigiumEnd](VestigiumEnd).
+
 Variants are tagged via PDC (`vestigium:hostile_variant`) so other systems can identify them.
 
 ---

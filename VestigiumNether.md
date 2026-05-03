@@ -35,13 +35,16 @@ Storm state is tracked in a stored `BukkitRunnable` field, cancelled on shutdown
 
 ---
 
-## Nether Mob Manager
+## Nether Mob Variants
 
-`NetherMobManager` applies Nether biome-specific spawn modifiers:
+Seven rare variants of naturally-spawning Nether mobs. All tagged via PDC `vestigium:nether_mob_variant`.
 
-| Biome | Effect |
-|---|---|
-| Soul Sand Valley | Soul-Touched Skeleton variant: leaves soul flame on death |
-| Crimson Forest | Hoglin +15% damage when in pack of 3+ |
-| Basalt Deltas | Magma Cube splits into 4 instead of 3 |
-| Warped Forest | Endermen have +20% speed in Warped Forest only |
+| Variant ID | Base Mob | Chance | Spawn Condition | Behaviour |
+|---|---|---|---|---|
+| `ancient_ghast` | Ghast | 0.5% | Any Nether biome | Triple HP, glowing; drops 2 blaze rods + 4 nether brick; +10 omen on kill |
+| `corrupted_piglin` | Piglin | 2% | Any Nether biome | Applies Wither I (4s) on hit; drops soul sand |
+| `wither_remnant` | Wither Skeleton | 1% | Any Nether biome | +50% HP; on death: wither cloud damages nearby players, 10% skull drop |
+| `soul_touched_skeleton` | Skeleton | 5% | Soul Sand Valley only | Glowing; on death: soul flame particle burst + drops soul sand |
+| `warped_stalker` | Enderman | 5% | Warped Forest only | +20% movement speed |
+| `pack_hoglin` | Hoglin | 15% | Any Nether biome | +15% damage per hit when 3+ hoglins within 8 blocks |
+| `magma_brute` | Magma Cube (size 3) | 3% | Any Nether biome | Spawns 1 extra small magma cube on death (4 total instead of vanilla 3) |

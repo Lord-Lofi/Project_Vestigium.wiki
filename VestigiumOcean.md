@@ -36,15 +36,16 @@ Events are one-shot reactions to `TidalChangeEvent` — no repeating task requir
 
 ---
 
-## Ocean Mob Manager
+## Ocean Mob Variants
 
-`OceanMobManager` applies ocean biome spawn modifiers:
+Five rare variants of naturally-spawning ocean mobs. All tagged via PDC `vestigium:ocean_mob_variant`.
 
-| Mob | Variant | Chance | Change |
+Biome context uses `isOceanContext()` which also catches mobs spawning in cave biomes directly beneath an ocean floor (checks the surface biome at Y=62 as fallback).
+
+| Variant ID | Base Mob | Chance | Behaviour |
 |---|---|---|---|
-| Drowned | Tide-Touched | 3% | Drops nautilus shell (in addition to standard Drowned drops) |
-| Guardian | Ancient | 1% | +40% HP, drops sponge and prismarine crystal |
-| Squid | Phantom Squid | 2% | Applies Blindness on ink attack |
-| Dolphin | Pack Leader | 10% | Calls nearby dolphins when attacked; gives pack Speed II |
-
-All variants are tagged via PDC `vestigium:ocean_variant` for cross-module identification.
+| `abyssal_guardian` | Guardian | 1% | +75% HP; applies Mining Fatigue II on hit; drops 4 prismarine crystals |
+| `brine_drowned` | Drowned | 2% | Applies Slowness II on hit; drops 2 prismarine shards |
+| `lurking_elder` | Elder Guardian | 5% | +100% HP; applies Blindness to all players within 20 blocks on spawn; drops Heart of the Sea; +8 omen on kill |
+| `phantom_squid` | Squid | 2% | Applies Blindness (2s) to the player who hits it; drops 2 glowstone dust |
+| `dolphin_pod_leader` | Dolphin | 10% | When struck by a player, grants Speed II to all dolphins within 15 blocks for 10 seconds |

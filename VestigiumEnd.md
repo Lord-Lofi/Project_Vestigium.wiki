@@ -14,7 +14,7 @@ End dimension mechanics: void corruption spread, dragon echo events, and End-spe
 - Each tick samples loaded End chunks; 5% spread chance per adjacent chunk when omen ≥ 600
 - Corrupted chunks have End Stone replaced with a corrupted variant at a random surface block
 - Protected regions (ProtectionAPI) are never corrupted
-- Corruption recedes naturally at a rate of –1 chunk per day when omen drops below 400
+- Corruption recedes naturally at –1 chunk per day when omen drops below 400
 
 ### Effects on Corrupted Chunks
 
@@ -43,13 +43,18 @@ Dragon Echo activates:
 
 ---
 
-## End Mob Manager
+## End Mob Variants
 
-`EndMobManager` applies End biome spawn modifiers:
+Four End-dimension variants and one overworld variant. All tagged via PDC `vestigium:end_mob_variant`.
 
-| Mob | Variant | Chance | Change |
-|---|---|---|---|
-| Enderman | Void Walker | 0.5% | +30% speed, teleports last attacker on hit (shared with overworld variant in [VestigiumMobs](VestigiumMobs)) |
-| Endermite | Corrupted | 5% (in corrupted chunks) | Applies Blindness 2s on bite |
-| Shulker | Elder Shulker | 2% | Fires 3 projectiles per shot instead of 1 |
-| Phantom | Wailing Phantom | 3% | Scream on death that applies Fear (Slowness II + Weakness I, 5s) in 10-block radius |
+| Variant ID | Base Mob | Chance | World | Behaviour |
+|---|---|---|---|---|
+| `shulker_sentinel` | Shulker | 2% | The End | +100% HP; guaranteed shulker shell drop |
+| `void_touched_enderman` | Enderman | ~1% | The End | Glowing; on death spawns 2 Vex, drops 3 ender pearls, +5 omen |
+| `chorus_phantom_end` | Enderman | ~0.3% | The End | Applies Levitation I on hit; drops 2 chorus fruit |
+| `corrupted_endermite` | Endermite | 5% | The End | Glowing; applies Blindness (2s) on hit; drops nether quartz |
+| `wailing_phantom` | Phantom | 3% | Any world | On death: phantom scream sound + Slowness II + Weakness I to all players within 10 blocks for 5 seconds |
+
+`chorus_phantom_end` and `void_touched_enderman` both roll on Enderman spawns — chorus phantom takes priority at the lower roll threshold (1 in 300 vs 1 in 100).
+
+`wailing_phantom` is handled in a separate spawn listener without the End environment restriction, since phantoms spawn in the overworld.
