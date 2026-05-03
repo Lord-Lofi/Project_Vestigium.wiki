@@ -116,19 +116,36 @@ During Winter, all passive land Animals (excluding wolves and bees) spawn with *
 
 ---
 
-## Minion System
+## Player Minion System
 
-Players can summon personal minions (up to a cap) that fight alongside them. Minions are tied to their owner via PDC and are removed when the owner dies or disconnects.
+Players can summon personal minions using `/minion`. Up to **3 minions** can be active simultaneously, with a maximum of **1 per role**. All minions are dismissed when the owner dies or disconnects.
 
-### Minion Tiers
+Permission: `vestigium.minion` (default: `true`)
 
-| Tier | HP Multiplier | Damage Multiplier | Entity Type |
+### Roles
+
+| Role | Entity | HP | Key behavior |
 |---|---|---|---|
-| T1 | 1.0× | 1.0× | Zombie |
-| T2 | 1.5× | 1.25× | Zombie |
-| T3 | 2.0× | 1.5× | **Skeleton** |
+| **Shade** | Zombie | 1.5× | Permanently invisible; +50% damage and speed |
+| **Sentinel Golem** | Iron Golem | 2.0× | Every 2 s: sets target of all nearby hostiles (8 block radius) to the Golem |
+| **Guiding Wisp** | Allay | 0.5× | Follows player; emits §eGLOW§r particles around owner when within 10 blocks |
+| **Hexblade** | Stray | 1.0× | Natural slowness tipped arrows; additionally applies Weakness I + Slowness I (10 s) on arrow hit |
+| **Harvester** | Drowned | 1.0× | Every 2 s: teleports dropped items within 5 blocks directly into owner's inventory |
+| **Scout** | Zombie | 1.0× | Every 2 s: sends actionbar count of hostile mobs within 20 blocks (`§c2 hostiles detected nearby`) |
 
-Minion data is in-memory (owner UUID → list of minion UUIDs). `saveAll()` is called on server shutdown.
+PDC keys: `vestigium:player_minion_owner` (STRING, owner UUID), `vestigium:player_minion_role` (STRING, lowercase role name)
+
+### Commands
+
+| Command | Description |
+|---|---|
+| `/minion summon <role>` | Summon a minion of the given role |
+| `/minion dismiss <role\|all>` | Dismiss a specific role or all active minions |
+| `/minion list` | Show active minions and their status |
+
+### Internal Minion System (NPC/Boss-owned)
+
+`MinionSystem` handles boss and NPC-spawned minions (T1/T2/T3 Zombie/Skeleton tiers). This is separate from the player system — it is used by `NamedWardenManager` and other spawners. PDC keys: `vestigium:minion_owner`, `vestigium:minion_tier`.
 
 ---
 
