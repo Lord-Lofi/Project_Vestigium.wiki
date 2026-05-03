@@ -10,14 +10,81 @@ Rare variants of vanilla mobs that spawn naturally (NATURAL or CHUNK_GEN reason)
 
 | Mob | Chance | Changes |
 |---|---|---|
-| **Ancient Zombie** | 2% | +50% max HP, always glowing, drops ancient_debris on death, adds +5 omen |
-| **Sculk-Infested Skeleton** | 1% | Applies Wither II (4s) on each arrow hit |
-| **Tide-Touched Drowned** | 3% | Drops nautilus shell on death |
-| **Void Walker Enderman** | 0.5% | +30% movement speed, teleports the last player who struck it on each hit |
+### Overworld — Generic Biome Variants (`CustomHostileMobManager`)
 
-Biome-specific variants (caves, nether, ocean, end) are managed by their respective dimension modules — see [VestigiumCaves](VestigiumCaves), [VestigiumNether](VestigiumNether), [VestigiumOcean](VestigiumOcean), [VestigiumEnd](VestigiumEnd).
+Spawn on any natural overworld spawn, no biome restriction.
 
-Variants are tagged via PDC (`vestigium:hostile_variant`) so other systems can identify them.
+| Mob | Chance | Changes |
+|---|---|---|
+| **Ancient Zombie** | 2% of Zombies | +50% max HP, always glowing, drops ancient_debris, adds +5 omen |
+| **Sculk-Infested Skeleton** | 1% of Skeletons | Applies Wither II (4 s) on each hit |
+| **Tide-Touched Drowned** | 3% of Drowned | Drops nautilus_shell on death |
+| **Void Walker Enderman** | 0.5% of Endermen | +30% movement speed, teleports last attacker on each hit |
+
+PDC key: `vestigium:mob_variant`
+
+---
+
+### Overworld — Surface Hostile Specialists
+
+#### Hollow Knight (`HollowKnightManager`)
+
+- **Spawn**: 1% of Skeletons at Y ≥ 40 in the overworld.
+- **Stats**: +50% max HP; spawns wearing full iron armour (no armour drop).
+- **Parry**: 30% chance to reduce incoming player damage by 75% and knock the attacker back. Sends `§7The knight parries your blow!` to the attacker.
+- **Drop**: `iron_sword` on death.
+- PDC key: `vestigium:hollow_knight_variant`
+
+#### Thornback (`ThornbackManager`)
+
+- **Spawn**: 2% of Zombies at Y ≥ 40 in the overworld.
+- **Retaliation**: When struck by a player, immediately fires 2 arrows with slight random spread toward the attacker.
+- **Drop**: **Spine Fragment** (prismarine_shard, custom name/lore) on death.
+- PDC key: `vestigium:thornback_variant`
+
+---
+
+### Overworld — Biome-Specific Hostile Specialists
+
+#### Fen Witch (`FenWitchManager`)
+
+- **Spawn**: 2% of Witches in swamp biomes.
+- **Phase 1** (> 50% HP): every hit applies Wither I (3 s) + Slowness II (4 s) to the target.
+- **Phase 2** (≤ 50% HP, triggered once): gains 40% movement speed boost, custom name changes to `§cFen Witch §4[Enraged]`, summons 1–2 **Bound Vex**.
+- PDC keys: `vestigium:fen_witch_variant`, `vestigium:fen_witch_phase` (1 or 2)
+
+#### Tide Lurker (`TideLurkerManager`)
+
+- **Spawn**: 2% of Drowned in deep_ocean biomes **during a storm while `SeasonAPI.isHighTide()` is true**.
+- **Stats**: +75% max HP.
+- **Boat damage**: a repeating task (every 20 ticks) damages any boat within 2 blocks for 3 HP.
+- **Despawn**: the same task removes the Lurker when neither high tide nor storm is active.
+- PDC key: `vestigium:tide_lurker_variant`
+
+---
+
+### Deep Overworld — Echo Beast (`EchoBeastManager`)
+
+- **Spawn**: 0.5% of Zombies at Y ≤ −20 in the overworld.
+- **Stats**: +50% max HP.
+- **Sound detection**: Registers player actions as audio proxies:
+  - `BlockBreakEvent` — block broken by a player
+  - `PlayerInteractEvent` — player interacting with a block (e.g. opening a chest)
+  - `EntityDamageEvent` (FALL cause) — player fall damage
+- Any Echo Beast within 32 blocks of the sound event gets its target location updated.
+- A repeating task (every 40 ticks) calls `Pathfinder.moveTo(target, 1.2)` for each active Echo Beast. The target is cleared once the mob is within 2 blocks.
+- PDC key: `vestigium:echo_beast_variant`
+
+---
+
+### Dimension-Specific Variants
+
+Biome-specific variants for caves, nether, ocean, and end are managed by their own dimension modules:
+
+- [VestigiumCaves](VestigiumCaves) — Drowned Archivist, Crystal Lurker, Fungal Crawler
+- [VestigiumNether](VestigiumNether) — Ancient Ghast, Corrupted Piglin, Wither Remnant, Soul-Touched Skeleton, Warped Stalker, Pack Hoglin, Magma Brute
+- [VestigiumOcean](VestigiumOcean) — Tide-Touched Drowned (deep), Phantom Squid, Dolphin Pod Leader, Coral Guardian, Storm Surge Drowned
+- [VestigiumEnd](VestigiumEnd) — Void-Touched Enderman, Chorus Phantom, Corrupted Endermite, Wailing Phantom (all worlds)
 
 ---
 

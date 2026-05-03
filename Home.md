@@ -30,3 +30,4 @@ Project Vestigium is a Paper 1.21+ Minecraft plugin suite that layers a living, 
 - **[Season System](Season-System)** — real-time seasons affecting spawns, quests, prices, and world events
 - **[Building and Deploying](Building-and-Deploying)** — Maven build order, local install, release workflow
 - **[Developer Guide](Developer-Guide)** — contributing, branching strategy, commit style
+- **[Resource Pack](Resource-Pack)** — CMD values, texture requirements, distribution guide
