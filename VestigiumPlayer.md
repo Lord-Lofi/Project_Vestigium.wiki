@@ -115,6 +115,48 @@ When a player completes a villager trade, extra currency is silently deducted fr
 
 ---
 
+## Utility Items
+
+Seven craftable/grantable tools with passive or active abilities. Each item is identified by a `vestigium:utility_item` PDC key on the ItemStack. Use `/vpitem give <id> [player]` (op-only) to distribute.
+
+### Item Catalogue
+
+| Item | Base Material | CMD | Ability |
+|---|---|---|---|
+| Soulbound Compass | Compass | 20001 | Right-click — points compass to last death location; shows distance on actionbar |
+| Headlamp | Leather Helmet | 20002 | Passive — Night Vision while worn in helmet slot |
+| Spelunker's Lantern | Torch | 20003 | Passive — Night Vision + FLAME particles while held in main hand |
+| Cartographer's Lens | Filled Map | 20004 | Right-click — chat message with biome, Y, light level, and nearest structure (100-chunk scan) |
+| Depth Charts | Paper | 20005 | Passive — actionbar with Y, biome, light level, and ore tier while held |
+| Resonant Dowsing Rod | Blaze Rod | 20006 | Right-click — locates nearest Ancient City, Stronghold, or Trail Ruins; sets compass target; 30s cooldown stored in item PDC |
+| Smoke Bomb | Egg | 20007 | Right-click — launches tagged Egg; on hit: SQUID_INK particles + Blindness II (3s) + Slowness I (5s) in 4-block radius |
+
+### PDC Keys
+
+| Key | Where | Type | Value |
+|---|---|---|---|
+| `vestigium:utility_item` | ItemStack | String | Item ID (e.g. `soulbound_compass`) |
+| `vestigium:last_death_loc` | Player | String | `world,x,y,z` — written on `PlayerDeathEvent` |
+| `vestigium:dowsing_cooldown` | ItemStack | Long | Unix timestamp (ms) of cooldown expiry |
+| `vestigium:smoke_bomb_throw` | Projectile | String | Thrower UUID |
+
+### Ore Tier Reference (Depth Charts / Cartographer's Lens)
+
+| Y Range | Label |
+|---|---|
+| > 64 | Surface |
+| 16 – 64 | Coal / Iron |
+| −16 – 15 | Gold / Lapis / Diamond |
+| < −16 | Deep (Netherite) |
+
+### Commands
+
+| Command | Permission | Description |
+|---|---|---|
+| `/vpitem give <item> [player]` | `vestigium.item.admin` | Give a utility item to yourself or another player |
+
+---
+
 ## PlaceholderAPI
 
 | Placeholder | Value |
