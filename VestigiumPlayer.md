@@ -23,6 +23,7 @@ This means player data survives entity removal or world reloads without needing 
 | `vp_structures` | Integer | Structures discovered |
 | `vp_boss_kills` | Integer | Named Wardens killed |
 | `vp_lore_frags` | Integer | Lore fragments collected |
+| `notoriety` | Integer (0–200) | Notoriety score (see Notoriety System below) |
 
 ---
 
@@ -66,6 +67,51 @@ Ten titles are available, each gated on a stat milestone:
 | `/vptitle` | `vestigium.title` | List unlocked titles and set active title |
 | `/vptitle <id>` | `vestigium.title` | Equip a specific title |
 | `/vpstats` | `vestigium.stats` | View your stat summary |
+
+---
+
+## Notoriety System
+
+Notoriety is a destructive-action accumulator, separate from faction reputation. It persists across logins and decays passively over time.
+
+### Thresholds
+
+| Score | Level | Merchant surcharge | Additional effects |
+|---|---|---|---|
+| 0–24 | §aClean | — | None |
+| 25–49 | §eWanted | +10% | — |
+| 50–74 | §6Infamous | +25% | Wandering Traders refuse business; some guild doors closed |
+| 75–99 | §cNotorious | +50% | Iron golems aggro on sight; Pillager bounty hunters spawn every 10 min |
+| 100+ | §4Most Wanted | +75% | Bounty hunters every 5 min; server-wide broadcast on crossing threshold |
+
+### Triggers
+
+| Action | Change |
+|---|---|
+| Killing a villager | +10 |
+| PvP kill (overworld) | +15 |
+| Breaking a village bell | +20 |
+
+### Decay
+
+−2 notoriety every **5 minutes** while online. Crosses back through thresholds with a notification message.
+
+### Bounty Hunters
+
+Pillager entities tagged with `vestigium:bounty_target` (target player UUID). Spawn 10 blocks away from the player at surface level. On death: drop a **Bounty Coin** (gold nugget, named item) and reduce the target player's notoriety by 5.
+
+### Merchant Surcharge
+
+When a player completes a villager trade, extra currency is silently deducted from their main inventory. If insufficient, the trade is cancelled with an explanation. Bulk (shift-click) trading is blocked for players above Clean level to prevent surcharge stacking.
+
+### Commands
+
+| Command | Permission | Description |
+|---|---|---|
+| `/vpnotoriety` | `vestigium.notoriety.use` | Show your own notoriety and effects |
+| `/vpnotoriety check <player>` | `vestigium.notoriety.admin` | Check another player's notoriety |
+| `/vpnotoriety clear <player>` | `vestigium.notoriety.admin` | Clear a player's notoriety to 0 |
+| `/vpnotoriety add <player> <n>` | `vestigium.notoriety.admin` | Add notoriety to a player |
 
 ---
 
