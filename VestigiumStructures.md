@@ -65,9 +65,24 @@ All of the above is done through EventBus events — no direct cross-module meth
 
 ## Wandering Dungeons
 
-Wandering dungeons are transient structures that migrate to a new location each season.
+Wandering dungeons migrate through the world via two mechanisms.
 
-- Migration is triggered by `SeasonChangeEvent` (EventBus subscription in WanderingDungeonManager)
-- Current dungeon positions are persisted to `plugins/VestigiumStructures/wandering.yml`
-- `save()` is called from `VestigiumStructures.onDisable()`
-- Migration runs on the main thread (one-shot `runTask()`, not a repeating timer)
+### Daily Drift
+
+A BukkitRunnable checks every 30 minutes whether any wandering structure is due a daily move (24 real-world hours since `last_daily_migrate`). When triggered:
+
+1. Players within 50 blocks of the anchor receive a **30-second warning** (chat message + actionbar).
+2. After 30 seconds, any players still inside are **teleported** to the new anchor position + 2 blocks offset.
+3. The anchor moves **16 blocks (1 chunk)** along a stored `heading` angle.
+4. The heading drifts **±45 degrees** each day for organic, wandering movement.
+5. `last_daily_migrate` and `heading` are saved to `wandering.yml`.
+
+**Terrain collision** — if the new surface Y differs from the current anchor Y by more than 30 blocks, or if the destination is WorldGuard-protected, that day's drift is skipped. The timestamp still advances to prevent storm retries.
+
+### Seasonal Jump
+
+`SeasonChangeEvent` via the EventBus triggers a large **200–800 block jump** in a random direction. Players at the old anchor are teleported immediately; no warning period. A server-wide message announces the new approximate location.
+
+### Persistence
+
+`plugins/VestigiumStructures/wandering.yml` stores per-entry: `world`, `x`, `y`, `z`, `heading`, `last_daily_migrate` (Unix ms). `save()` is called on server shutdown. `shutdown()` cancels the check task cleanly.
