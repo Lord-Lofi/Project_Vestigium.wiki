@@ -76,6 +76,49 @@ Terminals are admin-placed location anchors persisted to `plugins/VestigiumNethe
 | `/vnnether terminal remove` | `vestigium.nether.admin` | Remove the nearest terminal within 3 blocks |
 | `/vnnether terminal list` | `vestigium.nether.admin` | List all registered terminals |
 
+---
+
+## Bastion Politics
+
+`BastionPoliticsManager` adds a faction-diplomacy layer to Nether bastion remnants.
+
+### Piglin Lords
+
+One **Piglin Lord** (named Overlord) spawns near each active bastion remnant. Lords are:
+- Persistent (no despawn), immune to zombification, 40 HP
+- Spawned on demand when a player comes within **80 blocks** of a bastion (checked at most once per 30 seconds per player)
+- Respawned automatically after death on next player visit
+- Tagged via PDC `vestigium:piglin_lord` (value = bastion key)
+
+Lord names cycle deterministically from a pool of five (`Overlord Grun'zal`, `Vak'sha`, `Thrak`, `Mog'rul`, `Zhargun`) based on the bastion's grid position.
+
+### Bartering for Safe Passage
+
+Players who barter with a Piglin Lord **5 times** receive a **Safe Passage Token**:
+
+| Trade count | Feedback |
+|---|---|
+| 1–4 | Actionbar: `<Lord> regards you. (N/5 trades)` |
+| 5 | Token granted, message sent |
+
+### Safe Passage Token
+
+- Material: Gold Nugget, CMD `20008`
+- Lore: lord name, bastion key
+- PDC: `vestigium:safe_passage_bastion` = bastion key
+
+While a token is in the player's **storage inventory**, all Piglins and Piglin Brutes within **80 blocks of that bastion's lord spawn** will not target the token holder. Protection is per-bastion — a token from one bastion does not affect another.
+
+### Piglin Historian Achievement (Stub)
+
+The first time a player earns a Safe Passage Token, `vestigium:piglin_historian_count` (INTEGER) in their PDC is incremented and a flavour message is sent. This is the hook for the Piglin Historian achievement in the full Achievement Tree (not yet implemented).
+
+### Persistence
+
+Barter counts and lord spawn locations are persisted to `plugins/VestigiumNether/bastion_politics.yml`. Lord locations survive restarts so token protection remains valid even before a lord has re-spawned.
+
+---
+
 ### Fortress Protocol Achievement (Stub)
 
 The first time a player satisfies all conditions, `vestigium:fortress_protocol_achieved` (BYTE) is set in their PDC and a flavour message is sent. This PDC flag is the hook for the Fortress Protocol entry in the full Achievement Tree (not yet implemented).
