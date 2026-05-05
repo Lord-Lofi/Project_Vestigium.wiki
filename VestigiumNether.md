@@ -92,6 +92,10 @@ One **Piglin Lord** (named Overlord) spawns near each active bastion remnant. Lo
 
 Lord names cycle deterministically from a pool of five (`Overlord Grun'zal`, `Vak'sha`, `Thrak`, `Mog'rul`, `Zhargun`) based on the bastion's grid position.
 
+### Bartering — Reputation and Quests
+
+Each barter with a Piglin Lord awards **+30 PIGLINS faction reputation** via `ReputationAPI`. When rep crosses a multiple of 100, `FactionQuestDispenser` automatically offers a Piglin quest. At first safe passage (5th barter), the `piglin_expedition_log_main` lore fragment is also granted.
+
 ### Bartering for Safe Passage
 
 Players who barter with a Piglin Lord **5 times** receive a **Safe Passage Token**:
@@ -122,3 +126,33 @@ Barter counts and lord spawn locations are persisted to `plugins/VestigiumNether
 ### Fortress Protocol Achievement (Stub)
 
 The first time a player satisfies all conditions, `vestigium:fortress_protocol_achieved` (BYTE) is set in their PDC and a flavour message is sent. This PDC flag is the hook for the Fortress Protocol entry in the full Achievement Tree (not yet implemented).
+
+---
+
+## Piglin Faction Quests
+
+Quest chain managed by `VestigiumQuests` / `QuestRegistry`, dispatched via `FactionQuestDispenser` on PIGLINS reputation thresholds. Reputation is earned through lord barters in `BastionPoliticsManager`.
+
+### Quest Chain
+
+| ID | Type | Target | Count | Prerequisite | Rep | Notes |
+|---|---|---|---|---|---|---|
+| `piglin_golden_offering` | COLLECT | GOLD_INGOT | 8 | — | +60 | Entry quest |
+| `piglin_brute_trial` | KILL | PIGLIN_BRUTE | 5 | golden_offering | +80 | Grants `piglin_expedition_log_main` fragment |
+| `piglin_relic_recovery` | COLLECT | GOLDEN_SWORD | 3 | brute_trial | +100 | Grants `piglin_golden_directive_main` fragment |
+| `piglin_historian_vigil` | SURVIVE | omen_300 | 1 | relic_recovery | +200 | min_omen 200 |
+| `piglin_expedition_search` | EXPLORE | `piglin_expedition_camp` | 1 | golden_offering | +100 | Side quest — requires expedition camp structures (pending) |
+| `piglin_gold_tithe_daily` | COLLECT | GOLD_INGOT | 4 | — | +25 | Repeatable daily |
+
+### Cross-reference
+
+`conclave_piglin_record` (faction: conclave) is a LORE quest requiring 2 fragments starting with `piglin_` — automatically satisfied after completing `piglin_relic_recovery` since both fragments are granted as chain rewards. Prerequisite: `piglin_relic_recovery`.
+
+### Lore Fragments
+
+| Fragment ID | Source | Structure |
+|---|---|---|
+| `piglin_expedition_log_main` | Completing `piglin_brute_trial` / first safe passage | `piglin_expedition_log` |
+| `piglin_golden_directive_main` | Completing `piglin_relic_recovery` | `piglin_golden_directive` |
+
+Both lore YAML files are bundled in `VestigiumLib/resources/lore/` and extracted to `plugins/VestigiumLib/lore/` on first boot.
