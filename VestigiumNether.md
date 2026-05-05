@@ -48,3 +48,34 @@ Seven rare variants of naturally-spawning Nether mobs. All tagged via PDC `vesti
 | `warped_stalker` | Enderman | 5% | Warped Forest only | +20% movement speed |
 | `pack_hoglin` | Hoglin | 15% | Any Nether biome | +15% damage per hit when 3+ hoglins within 8 blocks |
 | `magma_brute` | Magma Cube (size 3) | 3% | Any Nether biome | Spawns 1 extra small magma cube on death (4 total instead of vanilla 3) |
+
+---
+
+## Wither Skeleton Behavioral Response
+
+Players who stand **completely still** near a registered Nether terminal for **15 seconds** without taking any damage cause nearby Wither Skeletons to drop their target — a passive ignore state.
+
+### Conditions (all must hold)
+
+| Condition | Value |
+|---|---|
+| No X/Z movement | 15 continuous seconds |
+| No incoming damage | 5-second combat cooldown |
+| Near a Nether terminal | Within 20 blocks of any registered terminal |
+| Wither skeleton scan radius | 25 blocks |
+
+Any movement or incoming hit resets the stillness window immediately. The ignore state re-evaluates every second; skeletons that acquire a new target mid-stillness will be cleared again on the next tick.
+
+### Nether Terminals
+
+Terminals are admin-placed location anchors persisted to `plugins/VestigiumNether/terminals.yml`. They represent Antecedent expedition-camp structures (full Lore terminal implementation pending `VestigiumLore`).
+
+| Command | Permission | Description |
+|---|---|---|
+| `/vnnether terminal set` | `vestigium.nether.admin` | Register a terminal at your current block |
+| `/vnnether terminal remove` | `vestigium.nether.admin` | Remove the nearest terminal within 3 blocks |
+| `/vnnether terminal list` | `vestigium.nether.admin` | List all registered terminals |
+
+### Fortress Protocol Achievement (Stub)
+
+The first time a player satisfies all conditions, `vestigium:fortress_protocol_achieved` (BYTE) is set in their PDC and a flavour message is sent. This PDC flag is the hook for the Fortress Protocol entry in the full Achievement Tree (not yet implemented).
