@@ -23,6 +23,7 @@ This means player data survives entity removal or world reloads without needing 
 | `vp_structures` | Integer | Structures discovered |
 | `vp_boss_kills` | Integer | Named Wardens killed |
 | `vp_lore_frags` | Integer | Lore fragments collected |
+| `vp_achievements` | String (comma-delimited) | Unlocked achievement keys |
 | `notoriety` | Integer (0–200) | Notoriety score (see Notoriety System below) |
 
 ---
@@ -154,6 +155,80 @@ Seven craftable/grantable tools with passive or active abilities. Each item is i
 | Command | Permission | Description |
 |---|---|---|
 | `/vpitem give <item> [player]` | `vestigium.item.admin` | Give a utility item to yourself or another player |
+
+---
+
+## Achievement Tree
+
+`AchievementManager` checks 24 achievements split across six categories. Achievements are persisted to `vp_achievements` (comma-delimited String) in PDC and YAML backup, and unlock via PDC keys checked at join, on EntityDeath, and on EventBus events.
+
+Legendary achievements broadcast server-wide on unlock. All achievements give an item reward; the item drops if the player's inventory is full.
+
+### Exploration (5)
+
+| Key | Display | Condition |
+|---|---|---|
+| `first_steps` | First Steps | 1 structure discovered |
+| `pathfinder` | Pathfinder | 10 structures discovered |
+| `cartographer` | Cartographer | 25 structures discovered |
+| `grand_explorer` | Grand Explorer | 50 structures discovered |
+| `territory_master` | Territory Master ⚡ | 100 structures (LEGENDARY) |
+
+### Lore (5)
+
+| Key | Display | Condition |
+|---|---|---|
+| `fragment_seeker` | Fragment Seeker | 5 lore fragments |
+| `keeper_of_words` | Keeper of Words | 25 lore fragments |
+| `grand_archivist` | Grand Archivist ⚡ | 100 lore fragments (LEGENDARY) |
+| `cartographer_chain` | The Final Cartographer | Holds `cartographer_complete` fragment |
+| `lore_witness` | Lore Witness | Holds `witness_complete` fragment |
+
+### Combat (5)
+
+| Key | Display | Condition |
+|---|---|---|
+| `warden_hunter` | Warden Hunter | 1 Named Warden killed |
+| `warden_bane` | Warden Bane | 5 Named Wardens killed |
+| `apex_hunter` | Apex Hunter | 3 unique Apex mob types killed |
+| `apex_slayer` | Apex Slayer | 10 total Apex kills |
+| `named_warden_bane` | Known By Name | Named Warden killed with PDC `vestigium:named_warden` set |
+
+### Cataclysm (2)
+
+| Key | Display | Condition |
+|---|---|---|
+| `storm_survivor` | Storm Survivor | 1 cataclysm survived |
+| `cataclysm_veteran` | Cataclysm Veteran | 5 cataclysms survived |
+
+### Dragon / End (2)
+
+| Key | Display | Condition |
+|---|---|---|
+| `dragon_seal` | Dragon Seal | Holds `vestigium:dragon_seal` PDC String |
+| `void_surveyor` | Void Surveyor ⚡ | 10+ structures + `convergence_complete` fragment (LEGENDARY) |
+
+### Factions (3)
+
+| Key | Display | Condition |
+|---|---|---|
+| `piglin_historian` | Piglin Historian | `vestigium:piglin_historian_count` ≥ 1 |
+| `faction_ally` | Faction Ally | ≥ 100 reputation with any faction |
+| `conclave_initiate` | Conclave Initiate | ≥ 200 CONCLAVE reputation |
+
+### Legendary Summary
+
+Four legendary achievements (`territory_master`, `grand_archivist`, `void_surveyor`, `the_terminus`) broadcast to the server on unlock and grant particularly rare reward items.
+
+> `the_terminus` title is still granted by TitleManager and is separate from the `the_terminus` achievement.
+
+### Commands
+
+| Command | Permission | Description |
+|---|---|---|
+| `/vpachievements` | `vestigium.achievements.use` | List all unlocked achievements |
+| `/vpachievements list` | `vestigium.achievements.use` | Same as above |
+| `/vpachievements info <key>` | `vestigium.achievements.use` | Show description and unlock status for a specific achievement |
 
 ---
 
