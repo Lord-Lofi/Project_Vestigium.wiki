@@ -21,18 +21,20 @@ Depth is checked on `PlayerMoveEvent` (only when y changes). No repeating task n
 
 ## Tidal Events
 
-`TidalEventManager` subscribes to `TidalChangeEvent` (EventBus, fired by SeasonAPI every real-world hour) and triggers world effects based on the new tidal phase.
+`TidalEventManager` subscribes to `TidalChangeEvent` (EventBus, fired by SeasonAPI every real-world hour) and triggers world effects based on the new tidal phase. No repeating task — all reactions are one-shot.
 
 ### Tidal Phase Effects
 
-| Phase | Effect |
-|---|---|
-| HIGH_TIDE | Ocean biome mob spawns +25%; beach/coastal structures can flood |
-| LOW_TIDE | Exposes hidden ocean floor chests; sea creature spawns –20% |
-| SURGE | Tidal Surge event: water current particles, player velocity pushed |
-| NEAP | Calm water; ocean ambient sounds muted; bonus fishing drops |
+| Phase | Named Stage | Effect |
+|---|---|---|
+| 3 | SURGE | Random horizontal velocity push (0.3–0.6) for ocean surface players; SPLASH particle stream along push direction; actionbar message |
+| 4 | Shoulder | Atmospheric flavor message |
+| 5 | HIGH_TIDE | Strength I (20 s) for ocean players; `highTideActive` flag set → OceanMobManager spawns a second mob at +25% chance |
+| 6 | Shoulder | Atmospheric message; `highTideActive` flag cleared |
+| 9 | NEAP | Calm atmosphere + soft underwater sound; `PlayerFishEvent` awards 1–2 bonus prismarine shards per catch in ocean biomes while phase 9 is active |
+| 11 | LOW_TIDE | Haste I (20 s) for underwater ocean players; `lowTideActive` flag set → OceanMobManager cancels 20% of natural ocean spawns |
 
-Events are one-shot reactions to `TidalChangeEvent` — no repeating task required.
+`highTideActive` and `lowTideActive` are volatile booleans on `TidalEventManager`, cleared on the next phase transition away from their respective peaks.
 
 ---
 
