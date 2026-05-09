@@ -49,6 +49,67 @@ These are visual only and do not affect block physics.
 
 ---
 
+## Overworld Night Events
+
+`NightEventManager` (package `night`) activates in NORMAL-environment worlds between game-time 13 000 and 23 000. All effects are per-player (client-side only). Does not duplicate `SkyEventManager`'s AURORA (winter/low-omen) or STARFALL (cataclysm-end).
+
+### Systems
+
+#### The Watching Dark
+**Condition:** omen ≥ 300, player outdoors. **Interval:** every 5–12 s per player.
+
+Two `SOUL_FIRE_FLAME` particles spawn as a pair ~0.4 blocks apart (simulating eyes) at the player's eye level, 12–20 blocks away in a random direction. A quiet `ENTITY_PHANTOM_AMBIENT` sound plays on 1-in-3 firings.
+
+#### Night Fog Banks
+**Condition:** player in a fog biome (plains, meadow, swamp, mangrove_swamp, river, beach, stony_shore). **Interval:** every 2 s.
+
+8 `CLOUD` particles placed within 5 blocks horizontally at ground level (+0 to +1.5 Y), creating rolling low fog.
+
+#### Witch Lights
+**Condition:** player in a forest/swamp biome (forest, flower_forest, birch, dark_forest, swamp, mangrove_swamp, windswept_forest). **Interval:** every 2 s.
+
+3–5 `SOUL_FIRE_FLAME` particles placed at head-height + 1.5–3.5 Y within 8 horizontal blocks, simulating floating wisps. Occasional quiet `AMBIENT_CAVE` sound (1-in-8 chance).
+
+#### The Pilgrim's Road
+**Condition:** omen < 300, outdoors, no storm. **Resets** at dawn (time < 13 000).
+
+A random angle is assigned at dusk and held for the night. Every 2 s, `SOUL` particles are placed at ground level every 2 blocks for 20 blocks ahead in that direction — a ghostly trail appearing to lead somewhere.
+
+#### Memory Bleed
+**Condition:** omen ≥ 200, outdoors. **Interval:** every 90–150 s per player (randomised).
+
+Sends one of seven unsettling messages to the player and plays `AMBIENT_SOUL_SAND_VALLEY_MOOD` at 0.25 volume. Messages:
+- "Something was standing here before you."
+- "You catch the sound of breathing — not yours."
+- "The dark moves differently when it believes you are not watching."
+- "A familiar face at the edge of sight. Then nothing."
+- "This ground has been walked before. Many times."
+- "The night is not empty. It has never been empty."
+- "You remember something you have never seen."
+
+#### Foxfire Fields
+**Condition:** warm/forest biome (plains, meadow, cherry_grove, forest, flower_forest, birch, savanna), outdoors. **Interval:** every 2 s.
+
+4–8 `END_ROD` particles scattered within 8 blocks at ground level (+0 to +0.5 Y), simulating bioluminescent foxfire sparks.
+
+#### Auroral Cascade
+**Condition:** outdoors, omen ≥ 200. **Interval:** every 2 s.
+
+Omen-responsive particles spawned 30–50 blocks above the player:
+
+| Omen Range | Particle | Count |
+|---|---|---|
+| 200–399 | `DRAGON_BREATH` (blue-purple) | 4 |
+| 400–599 | `CRIT` (golden sparks) | 5 |
+| 600+ | `FLAME` (red-orange) | 6 |
+
+#### The Midnight Toll
+**Condition:** world time 18 000 ± 200 ticks (in-game midnight). **Fires once per in-game night** per world.
+
+Plays `BLOCK_BELL_USE` at 0.5 volume to all outdoor players and sends the message: *"Somewhere in the dark, a bell marks the hour. No tower visible. No wind to carry it."*
+
+---
+
 ## Ancient City Atmospheric Events
 
 `AncientCityEventManager` (package `city`) manages eight layered atmospheric systems that activate whenever a player is in the `DEEP_DARK` biome at Y ≤ −20.
