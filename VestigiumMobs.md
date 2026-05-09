@@ -163,6 +163,44 @@ Killing a Named Warden is required for some Cartographer Chain steps and the `wa
 
 ---
 
+---
+
+## Territorial Wildlife
+
+`TerritorialWildlifeManager` (package `wildlife`) manages biome apex predators — rare, persistent variants of natural mobs that escalate through three response tiers when a player enters their territory.
+
+### Apex Predators
+
+Spawn at **2% chance** on natural/chunk-gen spawns in their home biomes. Tagged `vestigium:apex_predator` (STRING = ApexType name). Persistent, won't despawn.
+
+| Type | Entity | Home Biomes | HP | Drop |
+|---|---|---|---|---|
+| `ARCTIC_SOVEREIGN` | Polar Bear | snowy_plains, snowy_taiga, frozen_ocean, ice_spikes, frozen/jagged peaks, grove | 40 | Arctic Pelt (packed ice) |
+| `PACK_SOVEREIGN` | Wolf | taiga, old_growth_spruce_taiga, old_growth_pine_taiga | 30 | Wolf Fang (bone) |
+| `JUNGLE_STALKER` | Ocelot | jungle, sparse_jungle, bamboo_jungle | 24 | Ocelot Claw (flint) |
+| `SWAMP_BROODMOTHER` | Spider | swamp, mangrove_swamp, dark_forest | 35 | Brood Sac (fermented_spider_eye) |
+| `MOUNTAIN_SOVEREIGN` | Goat | stony_peaks, windswept_hills, windswept_gravelly_hills, windswept_forest | 32 | Summit Crystal (quartz) |
+
+### Tier Escalation
+
+Tracked per-player (one active apex threat at a time). Checked every 20 ticks.
+
+| Tier | Trigger | Effect |
+|---|---|---|
+| **1 — Warn** | Player within 24 blocks | Predator looks at player, warning sound + smoke particles, actionbar "watches you from its territory." Lasts 10 s. |
+| **2 — Patrol** | 10 s in tier 1 | Slow pursuit via `Pathfinder.moveTo(player, 0.6)`, actionbar "begins to circle you." Lasts 10 s. |
+| **3 — Pursue** | 10 s in tier 2, or player within 8 blocks at any time | `setTarget(player)`, pursue sound, actionbar "is pursuing you!" |
+
+Leaving outer radius (24 blocks) resets the threat state and clears the predator's target.
+
+### On Kill
+
+- Unique named drop replaces any vanilla drops of the same material
+- Territory marker appended to `vestigium:apex_territories` STRING PDC (`TYPE~X~Z;...`)
+- First kill ever sets `vestigium:apex_first_kill` BYTE and sends achievement message
+
+---
+
 ## Commands
 
 | Command | Permission | Description |
