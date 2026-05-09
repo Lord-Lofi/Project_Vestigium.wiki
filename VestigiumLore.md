@@ -66,6 +66,51 @@ Steps 0 and 39 reference the two seeded structure IDs (`cartographer_waystone_1`
 
 ---
 
+## Campfire Stories
+
+`CampfireStoriesManager` — when 2+ players gather within 5 blocks of a lit campfire (regular or soul) during night (game-time 13 000–23 000), one of 20 atmospheric Antecedent lore stories is delivered to the group in chat with a quiet fire-ambient sound.
+
+- Checked every 60 ticks (3 seconds)
+- Per-campfire cooldown: 10 minutes
+- Stories are self-contained flavour text — they do not grant fragments or require any prior progress
+
+---
+
+## Message in a Bottle
+
+`MessageInABottleManager` — players walking along beach biomes (beach, snowy_beach, stony_shore) at the waterline (Y 60–66) have a 0.4% chance per block-change step to find a sealed bottle containing a procedurally generated Antecedent expedition note.
+
+- 45-minute per-player cooldown between discoveries
+- Item: Glass Bottle (`§bSealed Bottle`), PDC `vestigium:message_bottle`
+- Content: one of 12 message templates filled with a random expedition author name and day count
+- Drops naturally at the player's feet (not added to inventory directly)
+
+---
+
+## Server Memory Tome
+
+`ServerMemoryTome` auto-logs world events to a rolling 100-entry log (`plugins/VestigiumLore/memory_log.yml`). The tome book (obtained via `/vctome`) displays the last 20 events alongside current omen score, season, tidal phase, and faction health.
+
+### Logged Events
+
+| Source | Entry |
+|---|---|
+| `CataclysmStartEvent` | "A [type] cataclysm has begun." |
+| `CataclysmEndEvent` | "[type] ended — stopped by the players / ran its course." |
+| `LoreFragmentGrantedEvent` | "A lore fragment was uncovered: [id]." |
+| `OmenThresholdEvent` (ascending) | "Omen crossed [N] — [label]." |
+| `SeasonChangeEvent` | "The season turned to [Season]." |
+| `WorldBossSpawnEvent` | "A world boss emerged: [type]." |
+
+### Commands
+
+| Command | Permission | Description |
+|---|---|---|
+| `/vctome` | `vestigium.use` | Obtain a Server Memory Tome |
+| `/vctome give <player>` | `vestigium.tome.admin` | Give a tome to another player |
+
+---
+
 ## Commands
 
 | Command | Permission | Description |
