@@ -23,16 +23,37 @@ The FURY tier (10+ hits) is intentionally self-resetting — landing the 10th hi
 
 ## Parry
 
-A successful parry (timed block with a shield or sword at the moment of an attack) negates incoming damage and briefly staggers the attacker. Implementation is in `ParrySystem`.
+`ParrySystem` — raising a shield within **350 ms** of an incoming hit counts as a successful parry.
+
+### Mechanics
+
+| Property | Value |
+|---|---|
+| Parry window | 350 ms from shield right-click to incoming hit |
+| Cooldown | 2 000 ms between successful parries |
+| Damage on success | 0 (fully negated, event cancelled) |
+| Attacker stagger | Slowness I for 3 s + knockback away from defender |
+
+On success the defender sees `§a⚔ PARRY!` on the actionbar and hears a shield-block sound. The attacker sees `§c⚔ Parried!`.
+
+Shield raise is detected via `PlayerInteractEvent` RIGHT_CLICK while holding a shield in either hand. Any right-click resets the parry window.
 
 ---
 
 ## Boss Fight Mechanics
 
-Boss entities (Named Wardens, structure bosses) have enhanced fight phases managed by the combat module:
+`BossFightManager` manages phase transitions for Named Wardens and structure bosses. Boss entities are identified by PDC key `vestigium:named_warden` (STRING). Current phase stored in `vestigium:boss_phase` (INTEGER 0–3).
 
-- **Phase transitions** at 75%, 50%, and 25% HP
-- Phase transitions trigger particle bursts, sound cues, and stat changes (speed/damage boost)
+### Phase Transitions
+
+| Phase | HP Threshold | Speed Buff | Visual / Audio | Extra |
+|---|---|---|---|---|
+| 1 | ≤ 75% | SPEED 0 (+10%) | CRIT particle ring, `WARDEN_AMBIENT` | Broadcasts `§e[Name] begins to shift.` (50-block radius) |
+| 2 | ≤ 50% | SPEED 1 (+20%) | EXPLOSION_EMITTER ring, `WARDEN_SONIC_BOOM` | Broadcasts `§6[Name] enters a second phase!` |
+| 3 | ≤ 25% | SPEED 2 (+30%) | Lava ring (r=4), dual sounds | Broadcasts `§4[Name] unleashes its full power!` (80-block radius); outgoing damage ×1.25 |
+
+Phases are one-way — the phase counter only increases. The damage bonus is applied via a separate `EntityDamageByEntityEvent` listener.
+
 - Boss kill fires `EntityDeathEvent` which `PlayerStatTracker` catches to increment `vp_boss_kills`
 
 ---
@@ -41,4 +62,4 @@ Boss entities (Named Wardens, structure bosses) have enhanced fight phases manag
 
 | Command | Permission | Description |
 |---|---|---|
-| `/vcombat stats` | `vestigium.combat` | Show your current combo and kill stats |
+| `/vcombat` | `vestigium.combat.use` | Show your current combo count and combat state |
