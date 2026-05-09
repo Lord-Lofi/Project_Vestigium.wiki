@@ -13,6 +13,39 @@ Nether-specific atmosphere, soul storm events, and custom Nether mob behaviour.
 
 ---
 
+## Nether Atmospheric Events
+
+`NetherEventManager` (package `event`) runs a 40-tick task for all players in `NETHER` environment. Complements the omen-driven `NetherAtmosphereManager`.
+
+### Systems
+
+#### Soul Resonance
+Every 5–8 min: plays `AMBIENT_SOUL_SAND_VALLEY_MOOD` at 0.2 volume and sends `"§8...<PlayerName>..."` — the player's own name whispered back to them.
+
+#### Expedition Echoes
+Every 90–150 s: sends a random Antecedent expedition log fragment and plays `BLOCK_DEEPSLATE_STEP` at 0.15 volume. Lines suggest past explorers who did not return:
+- "Equipment logged. Last waystone: three days north."
+- "The survey team did not return from the lower passage."
+- "Notation: the Piglins were restless. Do not make eye contact."
+- "Personal log, day 41. We have stopped counting."
+- "The heat here is structural. It is part of the stone."
+- "Field note: cartography is impossible here. The tunnels rearrange."
+- "We found the road. We are not sure we should follow it."
+
+#### The Breathing Ceiling
+Every 2 s (always active): 5 `CLOUD` particles spawned 10–15 blocks above the player with slight downward drift. Occasional very quiet `ENTITY_GHAST_AMBIENT` (0.08 volume, 1-in-10 chance).
+
+#### Wither Skeleton Pause
+Every 5–7 min: all Wither Skeletons within 20 blocks call `lookAt()` toward world origin (the Breach Point), lose their current target, and `ENTITY_WITHER_AMBIENT` plays at 0.35 volume. Player receives actionbar "§8The Wither Skeletons pause, and face somewhere distant." Only fires if at least one Wither Skeleton is in range.
+
+#### Crimson Pulse
+Every 60–90 s: plays `BLOCK_LAVA_POP` at 0.4 volume and spawns 24 `LAVA` particles in a ring of radius 5 at the player's feet.
+
+#### Nether Choir
+Every 60–120 s: staggered three-part sound sequence — `ENTITY_GHAST_AMBIENT` (t+0, 0.4 volume), `AMBIENT_SOUL_SAND_VALLEY_MOOD` (t+2 s, 0.3 volume), `ENTITY_WITHER_AMBIENT` (t+4 s, 0.2 volume).
+
+---
+
 ## Soul Storm
 
 `SoulStormManager` manages the Soul Storm event — a periodic Nether-wide event that temporarily buffs undead mobs and damages unprotected players.

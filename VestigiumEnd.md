@@ -43,6 +43,38 @@ Dragon Echo activates:
 
 ---
 
+## End Atmospheric Events
+
+`EndAtmosphereManager` (package `atmosphere`) runs a 40-tick task for all players in `THE_END` environment.
+
+### Systems
+
+#### Shattering Echoes
+Every 60–120 s: plays `ENTITY_ENDER_DRAGON_HURT` at 0.3 volume at a random offset up to 15 blocks away, spawns 12 `CRIT` particles at the same location. Sends "§8Something shatters in the distance." on 1-in-3 firings.
+
+#### Void Whispers
+Every 90–150 s: plays `ENTITY_ENDERMAN_STARE` at 0.1 volume + sends one of six lines:
+- "You should not be here."
+- "The void has a sound. You are hearing it now."
+- "Everything that enters the End becomes part of the End."
+- "The silence between heartbeats is not empty."
+- "The island is watching. It has always been watching."
+- "You are very small, and the void is very patient."
+
+#### Enderman Convergence
+Checked every 40 ticks. When 5+ Endermen are within 20 blocks of the player and the 30 s per-player cooldown has expired: plays `ENTITY_ENDERMAN_AMBIENT` at 0.6 volume, spawns 30 `DRAGON_BREATH` particles, sends "§5The Endermen regard you with singular attention."
+
+#### Dragon's Breath as Lament
+Active only when the world's dragon battle reports `hasBeenPreviouslyKilled() == true`. Every 80 ticks: 5 `DRAGON_BREATH` particles at Y+20–30 above the player drift slowly downward.
+
+#### Void Tide
+World-level event, every 3–5 minutes. Fires to all players in the world: plays `ENTITY_ENDERMAN_AMBIENT` at world spawn, spawns 25 `DRAGON_BREATH` particles around each player, sends "§5A tide passes through the End. Something shifted.", adds +1 omen.
+
+#### Star Map Ceiling
+Every 60–90 s: 8 `END_ROD` particles scattered at Y+40–80 within 20 horizontal blocks of the player, simulating stars in the void above.
+
+---
+
 ## End Mob Variants
 
 Four End-dimension variants and one overworld variant. All tagged via PDC `vestigium:end_mob_variant`.
