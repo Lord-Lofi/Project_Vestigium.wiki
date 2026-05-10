@@ -151,15 +151,141 @@ PDC keys: `vestigium:player_minion_owner` (STRING, owner UUID), `vestigium:playe
 
 ## Named Wardens
 
-`NamedWardenManager` handles boss-tier Warden entities spawned by `StructureNPCSpawner` when a player enters a structure. It listens for `WorldBossSpawnEvent` via the EventBus.
+`NamedWardenManager` — five boss-tier Wardens with unique abilities that fire on periodic intervals while the boss is alive. Spawned via `/vcwarden spawn <type>` (op-only) or through scripted structure events. On spawn: omen added and nearby players notified. On death: omen subtracted, killer's kill count PDC incremented, unique drop granted.
 
-Named Wardens:
-- Have custom names (structure-specific)
-- Have amplified stats compared to vanilla Wardens
-- Reward `+100 omen` on kill
-- Increment the killer's `vp_boss_kills` stat
+PDC key: `vestigium:named_warden_type` (String, warden type key)
 
-Killing a Named Warden is required for some Cartographer Chain steps and the `warden_slayer`/`warden_bane` titles.
+### Warden Profiles
+
+| Type | Name | HP Multiplier | Omen | Ability (interval) |
+|---|---|---|---|---|
+| `the_harbinger` | §4The Harbinger | 5× | +30 | **Sonic Boom** (8s) — knockback + 4 damage + Slowness II to all within 20 blocks |
+| `echo_sovereign` | §5Echo Sovereign | 4× | +20 | **Echo Bind** (10s) — Glowing + Slowness I to all within 15 blocks for 5s |
+| `deep_architect` | §9The Deep Architect | 3.5× | +15 | **Sculk Surge** (12s) — Slowness II + Mining Fatigue + place sculk near a random target |
+| `pale_listener` | §fThe Pale Listener | 3× | +10 | **Sensory Silence** (8s) — Blindness + Darkness to all within 12 blocks for 4s |
+| `final_chorus` | §dThe Final Chorus | 5.5× | +50 | **Resonance** (6s) — 6 damage + brief Levitation to all within 25 blocks |
+
+### Drops
+
+| Type | Drop |
+|---|---|
+| `the_harbinger` | `nether_star` |
+| `echo_sovereign` | `echo_shard` ×3 |
+| `deep_architect` | `sculk_catalyst` |
+| `pale_listener` | `amethyst_shard` ×5 |
+| `final_chorus` | `dragon_egg` |
+
+### Commands
+
+| Command | Permission | Description |
+|---|---|---|
+| `/vcwarden spawn <type>` | `vestigium.warden.admin` | Spawn a named Warden at your location |
+
+---
+
+## World Bosses
+
+World-boss-tier encounters with full phase management, server-wide broadcasts, and OmenAPI integration. Only one instance of each boss can exist at a time.
+
+### The Leviathan (`LeviathanManager`)
+
+An Elder Guardian with 500 HP that spawns naturally in deep-ocean biomes when the world is thundering and a player is below Y=30. Enforces a **30-minute server-wide cooldown** between spawns.
+
+**Phase abilities (start immediately on spawn):**
+
+| Ability | Interval | Effect |
+|---|---|---|
+| Tidal Surge | 5s | Knocks all players within 80 blocks away from the boss + bubble particles |
+| Abyssal Ink | 15s | Blindness II + Slowness II to all within 20 blocks |
+
+**Phase transitions:**
+
+| Threshold | Event |
+|---|---|
+| ≤ 50% HP | Spawns 3 **Tide Servant** Drowned at cardinal offsets |
+| ≤ 25% HP | Adds Vortex Pull (every 20s) — pulls all players toward boss + Weakness II |
+
+- Spawn broadcast: `§3§l⚡ THE LEVIATHAN RISES §r§3in <world> [x, z]!`
+- Death broadcast: `§3⚡ The Leviathan has been slain by <player>.`
+- Omen: +40 on spawn, −20 on death
+- Drop: **Leviathan's Eye** (Heart of the Sea, unique lore) + Nautilus Shell ×8 + Prismarine Shard ×16 + Prismarine Crystals ×8
+- PDC key: `vestigium:leviathan` (BYTE) on the entity
+
+### The Sunken God (`SunkenGodManager`)
+
+A Warden with 800 HP awakened through a **player ritual**. A perpetual Water Breathing task keeps it viable underwater.
+
+**Ritual:** While submerged below Y=0 during a thunderstorm, drop a **Heart of the Sea**. The item is consumed and a 30-second channeling countdown begins with escalating particles (SOUL_FIRE_FLAME → SOUL → SCULK_SOUL) and shriek sounds. The boss spawns at the ritual location when the countdown completes.
+
+**Phase abilities:**
+
+| Ability | Interval | Effect |
+|---|---|---|
+| Abyssal Shockwave | 10s | Weakness II + Slowness II to all within 80 blocks |
+| Dark Tide | 20s | Blindness + Darkness to all within 80 blocks |
+
+**Phase transitions:**
+
+| Threshold | Event |
+|---|---|
+| ≤ 50% HP | Spawns 5 **Sunken Acolyte** Drowned in a ring |
+| ≤ 25% HP | Immediate 8-damage burst + soul particle storm to all within 80 blocks |
+
+- Spawn broadcast: `§4§l⚠ THE SUNKEN GOD HAS AWAKENED §r§4in <world> [x, y, z]!`
+- Death broadcast: `§5The Sunken God has been vanquished by <player>.`
+- Omen: +60 on spawn, −30 on death
+- Drop: **Fragment of the Sunken God** (Amethyst Shard, unique lore) + Sponge ×8 + Prismarine ×16 + Echo Shard ×3
+- PDC key: `vestigium:sunken_god` (BYTE) on the entity
+
+### Commands
+
+| Command | Permission | Description |
+|---|---|---|
+| `/vcboss spawn leviathan` | `vestigium.boss.admin` | Force-spawn the Leviathan at your location |
+| `/vcboss spawn sunken_god` | `vestigium.boss.admin` | Force-spawn the Sunken God at your location |
+
+---
+
+## Passive Unique Mobs
+
+### The Worm (`TheWormManager`)
+
+A purely atmospheric world event — no entity exists. Every **15 seconds** there is a 5% chance a worm event fires near a random overworld player. The worm carves a **12-block underground tunnel** through natural stone/deepslate/dirt, exposing existing ore veins adjacent to the carved path. CRIT particles erupt at the surface along the path and a muffled rumbling sound plays.
+
+- Skips blocks protected by `ProtectionAPI`
+- Only replaces: Stone, Deepslate, Dirt, Gravel, Andesite, Diorite, Granite, Tuff, Calcite, and their variants
+- No entity, no drops, no kill credit
+
+### Shadow Fauna (`ShadowFaunaManager`)
+
+**8% chance** on natural nighttime spawns (game-time 13 000–23 000) for Cow, Pig, Sheep, Horse, Rabbit, or Llama to become a Shadow Fauna.
+
+- Named `§8Shadow <Type>`, name tag hidden by default
+- Tagged with PDC `vestigium:shadow_fauna` (BYTE)
+- Every second: if a player within 16 blocks has **block light > 7** at their feet (torch, lantern, etc.), the fauna is velocity-pushed away from that player
+- At sunrise: despawns with a SMOKE particle burst + quiet teleport sound
+- No drops
+
+### Mythic Beasts (`MythicBeastManager`)
+
+One unique named animal per season. Eligible mobs vary by season:
+
+| Season | Eligible Mobs |
+|---|---|
+| Spring | Wolf, Fox, Horse |
+| Summer | Ocelot, Parrot, Panda |
+| Autumn | Wolf, Polar Bear |
+| Winter | Polar Bear, Goat |
+
+**1-in-5000 chance** on natural spawns for an eligible mob to become the Mythic Beast. Only one can exist at a time — once one spawns, the slot is locked until it dies or the season changes.
+
+The name is **seeded by season + year** so the same title recurs each server anniversary (e.g. "§6The §ePale Wanderer"). Stats: **3× base HP**, persistent, won't despawn.
+
+- Spawn broadcast: `§6§lA MYTHIC BEAST HAS APPEARED: <name> §6in <world> [x, z]!`
+- Death broadcast: `§6The Mythic Beast <name> §6has been slain by <player>.`
+- Drop: **Mythic Trophy** (Nether Star, unique lore) — one exists per season
+- UUID persisted to `plugins/VestigiumMobs/mythic_beast.yml`; slot resets on `SeasonChangeEvent` (EventBus)
+- PDC key: `vestigium:mythic_beast` (STRING, beast name) on the entity
 
 ---
 

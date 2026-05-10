@@ -66,6 +66,52 @@ Steps 0 and 39 reference the two seeded structure IDs (`cartographer_waystone_1`
 
 ---
 
+## Resonant Terminals & End Archive Terminals
+
+`TerminalManager` — physical lore access points built on vanilla **Lectern** blocks tagged with Vestigium PDC. When a player right-clicks a tagged lectern, lore is delivered and a terminal fragment is granted, subject to a **10-minute per-player per-terminal cooldown**.
+
+### Terminal Types
+
+| Type | Key | Cipher Required | Particle | Sound | Default Locations |
+|---|---|---|---|---|---|
+| `RESONANT` | `resonant_archive` | Echo Shard | SCULK_SOUL | `BLOCK_SCULK_SHRIEKER_SHRIEK` | Ancient Cities |
+| `END_ARCHIVE` | `end_archive` | Amethyst Shard | END_ROD | `BLOCK_AMETHYST_BLOCK_CHIME` | End Observatories |
+| `NETHER_CAMP` | `nether_camp` | Nautilus Shell | SOUL_FIRE_FLAME | `BLOCK_SOUL_SAND_STEP` | Nether Expedition Sites |
+
+### How Terminals Work
+
+1. Player right-clicks a tagged lectern (main hand only; event cancelled — no vanilla lectern GUI)
+2. `TerminalManager` reads `vestigium:terminal_type` and `vestigium:terminal_lore` from the Lectern tile entity PDC
+3. If the player lacks the cipher item in their inventory → sends the type's "no cipher" message
+4. If the cooldown has not expired → silent early exit
+5. Otherwise: delivers lore from `LoreRegistry.getLoreContent(loreKey, "main")`, grants fragment `<lore_key>_terminal`, starts the cooldown
+
+Tags are stored on the **Lectern tile entity** PDC, so they persist to disk automatically with the chunk.
+
+### Cooldown Key
+
+`<playerUUID>:<world>:<x>:<y>:<z>` — stored in a per-session in-memory map. Resets on server restart.
+
+### Auto-Spawning (`TerminalAutoSpawner`)
+
+Listens on `ChunkLoadEvent`. Each time a chunk loads in a NORMAL or THE_END world, `world.getStructures()` is called for the chunk center. If an **Ancient City** or **End City** is present and has not been processed this session:
+
+1. Scans ±16 blocks of the structure center for an already-tagged lectern — if found, done
+2. Tags the nearest untagged vanilla lectern in range
+3. If no lectern exists: places one on the highest solid surface at the structure center
+
+Per-structure key format: `<world>:<minX>:<minZ>` — processed at most once per session.
+
+### Admin Commands
+
+| Command | Permission | Description |
+|---|---|---|
+| `/vcterminal set <type> <lore_key>` | `vestigium.terminal.admin` | Tag the lectern you are looking at |
+| `/vcterminal clear` | `vestigium.terminal.admin` | Remove tags from the lectern you are looking at |
+| `/vcterminal info` | `vestigium.terminal.admin` | Show the type and lore key of the lectern you are looking at |
+
+---
+
 ## Campfire Stories
 
 `CampfireStoriesManager` — when 2+ players gather within 5 blocks of a lit campfire (regular or soul) during night (game-time 13 000–23 000), one of 20 atmospheric Antecedent lore stories is delivered to the group in chat with a quiet fire-ambient sound.

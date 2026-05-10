@@ -232,6 +232,112 @@ Four legendary achievements (`territory_master`, `grand_archivist`, `void_survey
 
 ---
 
+---
+
+## Player Epitaphs & Echoes of the Dead
+
+`PlayerEpitaphManager` runs two systems tied to the `PlayerDeathEvent`.
+
+### Gravestones (Epitaphs)
+
+An invulnerable, glowing, gravity-free ArmorStand is placed at the player's death location:
+- Head slot: player skull (renders the dead player's skin face)
+- Name tag: `§8✦ §7<PlayerName> §8fell here`
+- Tagged with `vestigium:epitaph_owner` (STRING, owner UUID) for identification
+- Persistent — survives chunk unloads and server restarts
+- **Removal**: owner right-clicks the stand; ops with `vestigium.epitaph.admin` can remove any stand
+
+If the player dies again before removing their previous grave, the old grave is automatically cleaned up.
+
+### Echo of the Dead
+
+A 4-tick repeating task samples each player's location into a 50-entry rolling deque (~10 seconds of history). On death, the snapshot is replayed at the death location as a `SOUL` particle silhouette — tracing the player's last moments — visible to any nearby player.
+
+---
+
+## Legacy Markers
+
+`LegacyMarkerManager` hooks into `AchievementManager`. When a player earns any of the six **legendary** achievements **server-first**, a permanent glowing ArmorStand beacon is spawned at their location:
+- Name tag: `§5✦ §d<Player> §5— §d<AchievementName>`
+- Tagged with `vestigium:legacy_marker_key` (STRING, achievement key)
+- Slow `END_ROD` particle halo ticks every second
+- A server-wide broadcast announces the server-first
+
+Records are persisted to `plugins/VestigiumPlayer/legacy_markers.yml`.
+
+### Legendary Achievement Keys
+
+`territory_master`, `grand_archivist`, `warden_bane`, `seal_collector`, `the_terminus`, `void_surveyor`
+
+### Commands
+
+| Command | Permission | Description |
+|---|---|---|
+| `/vplegacy` | `vestigium.use` | List all server-first legacy records with player name and world location |
+
+---
+
+## Heraldry System
+
+`HeraldryManager` — each player can design a personal heraldry sigil that is used to tint their gravestone glow, generate a personal banner, and identify them across the server.
+
+### GUI — `/vpheraldry`
+
+A 36-slot inventory GUI divided into three regions:
+
+| Slots | Content |
+|---|---|
+| 0–15 | 16 DyeColor concrete swatches — click to select sigil color |
+| 16–17 | Gray glass pane dividers |
+| 18–27 | 10 symbol icons — click to select sigil symbol |
+| 28–33 | Gray glass pane dividers |
+| 34 | Live preview banner (appears once color + symbol are both set) |
+| 35 | Gray glass pane filler |
+
+Selections are saved immediately to player PDC on each click. Closing the GUI shows a reminder about `/vpheraldry banner`.
+
+### Symbols
+
+| Key | Pattern | Icon |
+|---|---|---|
+| `cross` | CROSS | Nether Star |
+| `skull` | SKULL | Wither Skeleton Skull |
+| `creeper` | CREEPER | Creeper Head |
+| `flower` | FLOWER | Oxeye Daisy |
+| `rhombus` | RHOMBUS | Diamond |
+| `globe` | GLOBE | Filled Map |
+| `mojang` | MOJANG | Paper |
+| `straight_cross` | STRAIGHT_CROSS | Iron Bars |
+| `piglin` | PIGLIN | Gold Ingot |
+| `triangle` | TRIANGLE_BOTTOM | Totem of Undying |
+
+### Heraldry Banners
+
+`/vpheraldry banner` — generates a banner item using the player's selected color as the base material and a contrasting white or black sigil pattern on top. Identified by PDC `vestigium:heraldry_banner` (STRING, player UUID).
+
+Light base colors (White, Light Gray, Yellow, Lime) use a black sigil; all others use white.
+
+### Gravestone Integration
+
+`PlayerEpitaphManager` reads the player's heraldry color on death and assigns the ArmorStand gravestone to a scoreboard team (`vep_<color>`) that tints the glow effect. If no heraldry is set, the stand glows white.
+
+### PDC Keys
+
+| Key | Type | Value |
+|---|---|---|
+| `vestigium:heraldry_color` | String | DyeColor name (e.g. `RED`) |
+| `vestigium:heraldry_symbol` | String | Symbol key (e.g. `skull`) |
+| `vestigium:heraldry_banner` | String | Owner player UUID (on the ItemStack) |
+
+### Commands
+
+| Command | Permission | Description |
+|---|---|---|
+| `/vpheraldry` | `vestigium.use` | Open the heraldry design GUI |
+| `/vpheraldry banner` | `vestigium.use` | Receive a heraldry banner item |
+
+---
+
 ## PlaceholderAPI
 
 | Placeholder | Value |
