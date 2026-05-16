@@ -267,6 +267,67 @@ Six high-tier items crafted at Crying Obsidian blocks registered as ritual stati
 
 ---
 
+## Black Market
+
+`BlackMarketManager` — a hidden Wandering Trader NPC gated behind **notoriety ≥ 75** (Notorious or Most Wanted). Players below that threshold are turned away. Right-clicking a registered broker opens the native merchant trade GUI with five custom offers.
+
+### Gate
+
+Notoriety read from `vestigium:notoriety` INTEGER PDC on the player. Threshold: 75.
+
+### Offers
+
+| Item | Price | Effect |
+|---|---|---|
+| Elusive Tincture | 5 Emeralds | On consume: Invisibility III (5m) + Speed II (3m) |
+| Shadow Powder | 8 Gold Nuggets | Right-click to use: AoE Blindness II + Slowness I to all entities within 4 blocks for 5s |
+| Forger's Brand | 3 Emeralds | Right-click with Vestigium gear in off hand: applies `vestigium:cursed` tag (triggers hex zone on salvage) |
+| Syndicate Token | 10 Emeralds | On consume: stamps `vestigium:syndicate_expire` LONG in player PDC for 15 minutes |
+| Warden's Eye | 15 Emeralds | Right-click: reveals nearest Named Warden's name + coordinates; 30-min cooldown stored in item PDC |
+
+### NPC Setup
+
+Broker is a Wandering Trader tagged with `vestigium:black_market` BYTE PDC. Set `AI=false`, `persistent=true`, `invulnerable=true`. Location persisted to `black_market.yml`.
+
+### Commands
+
+| Command | Permission | Description |
+|---|---|---|
+| `/veblackmarket spawn` | `vestigium.blackmarket.admin` | Spawn a broker at your location |
+| `/veblackmarket remove` | `vestigium.blackmarket.admin` | Remove nearest broker (within 8 blocks) |
+| `/veblackmarket list` | `vestigium.blackmarket.admin` | List all registered broker locations |
+
+---
+
+## Artificer NPC
+
+`ArtificerManager` — a persistent Villager NPC that reforges Vestigium-tagged gear in exchange for physical **Vestige Shard** items from the player's inventory.
+
+### Reforge Services
+
+| Service | Cost | Effect |
+|---|---|---|
+| `temper` | 5 shards | Removes `vestigium:temper` PDC from item; strips temper lore line |
+| `runes` | 3 shards per rune | Strips `vestigium:runes` PDC, removes rune lore lines, returns each rune as a physical item |
+| `artisan` | 8 shards | Adds `vestigium:artisan_bonus` BYTE PDC; +0.5 base damage (once per item, permanent) |
+
+**Usage:** right-click Artificer while holding Vestigium gear → see menu; then `/veartificer reforge <service>` to execute (player must still be within 10 blocks).
+
+### NPC Setup
+
+Villager tagged with `vestigium:artificer` BYTE PDC. Mason profession, Plains type, `AI=false`, `persistent=true`, `invulnerable=true`. Location persisted to `artificer_stations.yml`.
+
+### Commands
+
+| Command | Permission | Description |
+|---|---|---|
+| `/veartificer reforge <temper\|runes\|artisan>` | — | Execute a reforge (must be near Artificer) |
+| `/veartificer spawn [name]` | `vestigium.artificer.admin` | Spawn Artificer at your location |
+| `/veartificer remove` | `vestigium.artificer.admin` | Remove nearest Artificer (within 8 blocks) |
+| `/veartificer list` | `vestigium.artificer.admin` | List all registered Artificer locations |
+
+---
+
 ## Placing Loot Chests
 
 Tag a chest after placing it (admin command or in-world with a permission-gated tool):
