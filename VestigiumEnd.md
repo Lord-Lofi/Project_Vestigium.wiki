@@ -1,6 +1,98 @@
 # VestigiumEnd
 
-End dimension mechanics: void corruption spread, dragon echo events, and End-specific mob variants.
+End dimension mechanics: 7 biome zones with distinct Enderman behaviour, 8 End structure types, void corruption, dragon echo, End lore systems, and End-specific mob variants.
+
+---
+
+## End Biome Zones
+
+`EndBiomeManager` classifies every End player into one of 7 zones based on their vanilla biome and coordinates. Zone is read inline each tick — never cached. The lore fragment for each zone acts as the first-visit guard (O(1) PDC read).
+
+### Zone Classification
+
+| Zone | Vanilla Biome | Additional Condition |
+|---|---|---|
+| The Crucible | `THE_END` | — or within 200 blocks of world origin (X/Z) |
+| Resonance Fields | `END_HIGHLANDS` | — |
+| Verdant Remnant | `END_MIDLANDS` | — |
+| Ashen Wastes | `END_BARRENS` | Y ≥ 55 |
+| Mourning Shallows | `END_BARRENS` | Y < 55 |
+| Drifting Islands | `SMALL_END_ISLANDS` | chunk parity (abs(cx) + abs(cz)) & 1 == 0 |
+| Petrified Archive | `SMALL_END_ISLANDS` | chunk parity odd |
+
+### Zone Properties
+
+| Zone | Enderman Behaviour | Passive Effects |
+|---|---|---|
+| The Crucible | Default | `DRAGON_BREATH` particles; 60–120 s ambient lore |
+| Resonance Fields | Suppressed (teleport away on target event) | `END_ROD` particles; `AMETHYST_BLOCK_CHIME` ambient; 40–80 s lore |
+| Verdant Remnant | Suppressed (target cancelled) | `COMPOSTER` particles; 60–120 s lore |
+| Ashen Wastes | Provoked (10% chance to set target idle Enderman) | `ASH` particles; 45–90 s lore |
+| Mourning Shallows | Avoidant | `FALLING_WATER` particles; 50–100 s lore |
+| Drifting Islands | Default | `END_ROD` particles; Slowness I (persistent passive) |
+| Petrified Archive | Provoked (12.5% chance to aggro all idle Endermen within 15 blocks) | No particles; 30–70 s lore |
+
+Enderman suppression in Verdant Remnant and Resonance Fields is event-driven via `EntityTargetLivingEntityEvent` at LOW priority — no spatial scan cost.
+
+### First-Visit Fragments
+
+Each zone grants one lore fragment on first entry:
+
+| Zone | Fragment ID |
+|---|---|
+| Ashen Wastes | `ashen_wastes_visitor` |
+| Verdant Remnant | `verdant_remnant_observer` |
+| Resonance Fields | `resonance_fields_witness` |
+| The Crucible | `the_crucible_presence` |
+| Petrified Archive | `petrified_archive_exposure` |
+| Mourning Shallows | `mourning_shallows_descent` |
+| Drifting Islands | `drifting_islands_passage` |
+
+---
+
+## End Structures
+
+`EndStructureManager` manages 8 End structure types. Sites are admin-registered via `/vestructure add <type> <id> [name]` at the player's current location. Persistence: `plugins/VestigiumEnd/end_structures.yml`.
+
+### Structure Types
+
+| Type | Trigger Radius | Behaviour |
+|---|---|---|
+| `WITNESS_TOWER` | 24 | First visit: grants `witness_tower_{id}` lore fragment + plays CONDUIT_AMBIENT; passive: clears Enderman targets within 12 blocks + END_ROD particles overhead |
+| `THE_CRADLE` | 24 | Once per player: grants `cradle_origin_witnessed`; delivers 5-message sequence (3-second gaps) with DRAGON_BREATH spiral particles |
+| `SUNDERED_SANCTUM` | 32 | 3-part completion across 3 separate sites; server broadcast + `sundered_sanctum_complete` fragment when all 3 visited |
+| `CARTOGRAPHERS_OBSERVATORY` | 32 | First visit: grants `cartographers_observatory_reached` fragment; passive: rotating END_ROD ring 15 blocks above center |
+| `VOID_ANCHOR` | 12 | First visit: binds player PDC to this site id (`vestigium:void_anchor_bound`); grants `void_anchor_{id}` fragment |
+| `HOLLOW_THRONE` | 20 | Approach unarmed + stand still 30 s → audience granted; grants `hollow_throne_audience` fragment + 4-message lore sequence |
+| `FRAGMENT_DUNGEON` | 20 | Shows compass arrow in actionbar while within 64 blocks (before discovery); first visit: grants `fragment_dungeon_{id}` fragment |
+| `MIRROR_POOL` | 24 | Atmospheric only: rotating DRIPPING_WATER ring + END_ROD underside; 60–120 s ambient messages |
+
+### The Regent (Hollow Throne NPC)
+
+An Enderman entity (`setAI(false)`, invulnerable, persistent) named `§5The Regent`. Spawned via `/vestructure npc spawn <siteId>`. On direct right-click interaction it replies: "§8The Regent does not respond to direct interaction. Approach unarmed. Stand still. Wait."
+
+Audience progress is tracked in real-time: the player must be unarmed (no sword/axe/bow/crossbow/trident in main hand) and stationary (no X/Y/Z change on `PlayerMoveEvent` for 30 seconds within the site radius). An actionbar hint appears every 10 seconds after the first 5 seconds of valid approach.
+
+### Commands
+
+| Command | Permission | Description |
+|---|---|---|
+| `/vestructure add <type> <id> [name]` | `vestigium.end.admin` | Register site at your location |
+| `/vestructure remove <id>` | `vestigium.end.admin` | Remove site |
+| `/vestructure list` | `vestigium.end.admin` | List all End sites |
+| `/vestructure npc spawn <siteId>` | `vestigium.end.admin` | Spawn The Regent at your location |
+| `/vestructure npc remove` | `vestigium.end.admin` | Remove nearest structure NPC within 5 blocks |
+| `/vestructure sanctumpart <id> <1\|2\|3>` | `vestigium.end.admin` | Assign a sanctum part number to a site |
+
+### PDC Keys (Player)
+
+| Key | Type | Content |
+|---|---|---|
+| `vestigium:end_sites_visited` | STRING | Comma-delimited site ids visited |
+| `vestigium:cradle_witnessed` | BYTE | Set on Cradle visit |
+| `vestigium:sanctum_parts` | STRING | Comma-delimited parts seen ("1", "2", "3") |
+| `vestigium:void_anchor_bound` | STRING | Site id of bound Void Anchor |
+| `vestigium:hollow_throne_audience` | BYTE | Set when audience is granted |
 
 ---
 

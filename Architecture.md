@@ -17,7 +17,7 @@
    └─────────────┘       └──────────────┘      └──────────────┘
 ```
 
-All 15 non-lib modules declare `depend: [VestigiumLib]` and `load: POSTWORLD`. No module imports another module's classes — all cross-module communication goes through the EventBus or VestigiumLib APIs.
+All 16 non-lib modules declare `depend: [VestigiumLib]` and `load: POSTWORLD`. No module imports another module's classes — all cross-module communication goes through the EventBus or VestigiumLib APIs.
 
 ### Full Dependency Matrix
 
@@ -48,7 +48,7 @@ VestigiumLib soft-depends on:
 - **LuckPerms** — LuckPermsHook for group/permission queries
 - **PlaceholderAPI** — PlaceholderAPIHook registers `%vestigium_*%` placeholders
 
-Both are lazy-initialised on first use. All 15 sub-modules inherit protection checks via `VestigiumLib.getProtectionAPI()` at no extra config.
+Both are lazy-initialised on first use. All 16 sub-modules inherit protection checks via `VestigiumLib.getProtectionAPI()` at no extra config.
 
 ---
 
@@ -56,7 +56,7 @@ Both are lazy-initialised on first use. All 15 sub-modules inherit protection ch
 
 ```
 STARTUP  → VestigiumLib
-POSTWORLD → all 15 sub-modules (order within POSTWORLD is not guaranteed)
+POSTWORLD → all 16 sub-modules (order within POSTWORLD is not guaranteed)
 ```
 
 VestigiumLib calls `Keys.init(plugin)` in `onEnable()`, making all NamespacedKeys available before any sub-module loads.
@@ -103,6 +103,21 @@ VestigiumLib.getProtectionAPI()  // ProtectionAPI — WorldGuard/GP check
 VestigiumLib.getParticleManager()// ParticleManager — TPS-gated particle queue
 VestigiumLib.getEventBus()       // EventBus — cross-module pub/sub
 ```
+
+---
+
+## Permissions
+
+Two umbrella nodes defined in **VestigiumLib's `plugin.yml`** cover the entire suite:
+
+| Node | Default | Description |
+|---|---|---|
+| `vestigium.admin` | op | Inherits every admin-level permission across all 16 modules |
+| `vestigium.use` | true | Inherits all player-facing permissions |
+
+Grant `vestigium.admin` to staff. `vestigium.use` is `default: true` so it applies to everyone automatically. LuckPerms treats these as standard permission nodes — individual children can be overridden per-player as needed.
+
+**All commands declare a `permission:` field** in their module's `plugin.yml`, making them fully manageable via LuckPerms without needing to grant the umbrella node.
 
 ---
 

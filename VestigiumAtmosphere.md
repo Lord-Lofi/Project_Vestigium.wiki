@@ -37,15 +37,54 @@ Atmospheric particles are placed on the world around online players to reinforce
 
 ---
 
-## Weather Overlay
+## Sky Events
 
-VestigiumAtmosphere can trigger custom weather sequences (beyond vanilla rain/thunder) that align with cataclysm events:
+`SkyEventManager` manages sky-level events for NORMAL-environment worlds. Events are stored with expiry ticks in `activeEvents` map — no task state per player.
 
-- **Blood Rain** — red-tinted particle rain during Blood Moon cataclysm
-- **Ash Fall** — grey particle fallout after Volcanic Eruption
-- **Void Static** — flickering particle static during Planar Rift
+**Check cycle:** once per minute (1200 ticks) for meteor/aurora evaluation.  
+**Tick cycle:** every 20 ticks for emitting particles during active events.
 
-These are visual only and do not affect block physics.
+### Event Types
+
+#### Meteor Shower
+**Condition:** effective omen ≥ 500, night (time 13000–23000), 10% chance per check.  
+**Duration:** 30 seconds.  
+**Effects:** FLAME particle streaks emitted from 30 blocks above random players; server message "§6Streaks of fire cross the sky. The omen grows."; +10 omen on trigger.
+
+#### Aurora
+**Condition:** Winter season, night, effective omen < 300, 20% chance per check.  
+**Duration:** 3 minutes.  
+**Effects:** DRAGON_BREATH particles at Y+20–25 within ±15 horizontal blocks of each player (ATMOSPHERIC priority); message "§bThe sky moves in curtains of light. The cold has a memory."
+
+#### Eclipse
+**Trigger:** `OmenThresholdEvent` when omen crosses **700 ascending** (event-driven, no polling).  
+**Duration:** 30 seconds.  
+**Effects:** Message "§4The sun dims. Something passes between you and warmth."; +25 omen on trigger.
+
+#### Starfall Vigil
+**Trigger:** `CataclysmEndEvent` where cataclysm type is `STARFALL_VIGIL` or `THE_LONG_EXHALE`.  
+**Duration:** 10 minutes (12000 ticks).  
+**Effects:** END_ROD particles falling from Y+25–30 around each player (ATMOSPHERIC priority); message "§eThe vigil begins. The stars fall slowly, and the world breathes."; −30 omen on trigger.
+
+---
+
+## Weather Events
+
+`WeatherEventManager` evaluates conditions every 5 seconds (100 ticks) per NORMAL-environment world. Events activate and deactivate on condition change (start/end messages sent once); effects tick every evaluation cycle.
+
+### Event Types
+
+| Event | Activation Condition | On Start | Tick Effect |
+|---|---|---|---|
+| `ACID_RAIN` | Cataclysm active + raining | "§2The rain hisses against stone. Something in it burns." | 0.5 damage to exposed (sky-lit) players |
+| `SCULK_STORM` | Effective omen ≥ 600 + thundering | "§8The thunder has a heartbeat." | Blindness I (3s) to exposed players |
+| `BLOOD_MOON` | Effective omen ≥ 400 + night + in-game day % 8 == 0 | "§4The moon has forgotten its color." | 5% chance per tick to add +1 omen |
+| `DEAD_CALM` | Effective omen < 50 + no rain | "§aThe world exhales. For a moment, everything is still." | Regeneration I (6s) to all world players |
+| `FROST_VEIL` | Winter season + raining | "§bA cold fog rolls in. The air tastes like iron." | Slowness I (6s) to exposed players |
+
+"Exposed" means at or above the highest block at the player's X/Z — checked via `World.getHighestBlockYAt()`.
+
+ACID_RAIN and SCULK_STORM send end messages when deactivated. BLOOD_MOON and DEAD_CALM do not.
 
 ---
 

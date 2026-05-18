@@ -74,6 +74,15 @@ reg.grantFragment(player, "cartographer_waystone_1");  // fires LoreFragmentGran
 | `deep_archive_alpha.yml` | Founding Record — faction history and origin |
 | `ancient_guardian_chamber.yml` | Named Warden lore, Conclave deep survey |
 | `antecedent_vault.yml` | "The Antecedent was not a person. It was a condition." |
+| `dragon_seal.yml` | Dragon Seal fragments 01–05 (End lore) |
+| `enderman_witness.yml` | Enderman Witness Chain steps 01–06 |
+| `end_convergence.yml` | The Convergence Point sequence |
+| `end_biomes.yml` | Atmospheric lore for all 7 End biome zones |
+| `end_structures.yml` | Lore for all 8 End structure types |
+| `piglin_expedition_log.yml` | Piglin expedition log (Nether faction quest reward) |
+| `piglin_golden_directive.yml` | Piglin golden directive (Nether faction quest reward) |
+| `drowned_civilization.yml` | Drowned Civilization archive texts (Tier 1–4) |
+| `soul_road.yml` | Soul Road milestone and arrival fragments |
 
 Fragment IDs are stored as comma-delimited strings on the Player's PDC under `vestigium:vl_fragments`.
 

@@ -4,6 +4,59 @@ Nether-specific atmosphere, soul storm events, and custom Nether mob behaviour.
 
 ---
 
+## Soul Road Navigation
+
+`SoulRoadManager` implements the Antecedent navigation infrastructure — ancient paths of Soul Sand and Soul Soil running through the Nether toward expedition camps and key destinations.
+
+### Detection
+
+A player is "on the road" when the block directly beneath them (Y-1) is `SOUL_SAND` or `SOUL_SOIL` in the Nether. Detected on `PlayerMoveEvent` (horizontal movement only — no vertical-only moves counted).
+
+### Compass (Actionbar)
+
+While on the road, a 10-tick repeating task displays a compass arrow in the actionbar pointing toward the nearest **unvisited** registered destination:
+
+```
+§8Road §7↗ §fThe Breach Point §8(312m)
+```
+
+When all destinations are visited: `§7§o— all roads remembered —`. Arrow direction is calculated relative to the player's facing yaw (8-sector, 45° per sector).
+
+### Progress Tracking
+
+Steps are counted per horizontal block moved while on a road surface. Progress is stored in `vestigium:soul_road_progress` INTEGER PDC on the player.
+
+| Milestone | Trigger | Reward |
+|---|---|---|
+| First step | Any | Grants `soul_road_first_steps` fragment; atmospheric message |
+| 100 steps | Crossing | Actionbar notification + `SOUL_SAND_VALLEY_MOOD` sound |
+| 500 steps | Crossing | Grants `soul_road_expedition_log` fragment + message |
+| 2000 steps | Crossing | Grants `soul_road_veteran` fragment + message |
+
+### Arrival
+
+When a player on the road enters within **16 blocks** of an unvisited destination:
+- Marks destination as visited in `vestigium:soul_road_visited` STRING PDC
+- Grants `soul_road_{id}` lore fragment
+- Sends message + `SOUL_SAND_VALLEY_MOOD` + `SOUL_FIRE_FLAME` particle burst
+
+### Atmospheric Messages
+
+Every 2–4 minutes while on the road, one of 10 Antecedent expedition-log lines is sent along with a quiet `SOUL_SAND_STEP` sound.
+
+### Commands
+
+| Command | Permission | Description |
+|---|---|---|
+| `/vnroad add <id> [display name...]` | `vestigium.nether.admin` | Register destination at your Nether location |
+| `/vnroad remove <id>` | `vestigium.nether.admin` | Remove destination |
+| `/vnroad list` | `vestigium.nether.admin` | List all destinations |
+| `/vnroad progress [player]` | `vestigium.nether.admin` | Show step count and visited destinations |
+
+Persistence: `plugins/VestigiumNether/soul_roads.yml`.
+
+---
+
 ## Nether Atmosphere
 
 `NetherAtmosphereManager` applies Nether-specific ambient effects for players in the Nether dimension (`World.Environment.NETHER`):

@@ -4,6 +4,70 @@ Ocean depth mechanics, tidal events, and ocean-specific mob behaviour.
 
 ---
 
+## Drowned Civilization
+
+`DrownedCivilizationManager` — a 4-tier underwater site system representing the remnants of a pre-flood civilization. Sites are admin-registered; NPCs are placed manually inside each site.
+
+### Site Tiers
+
+| Tier | Radius | Discovery Response | Fragment |
+|---|---|---|---|
+| 1 | 32 | Atmospheric message + CONDUIT_AMBIENT sound | `drowned_civ_tier1_{id}` |
+| 2 | 48 | "The architecture deepens" + BUBBLE_COLUMN_UP particles | `drowned_civ_tier2_{id}` |
+| 3 | 64 | "The bioluminescence responds" + DRIPPING_WATER particles; triggers Archive Recognition check | `drowned_civ_tier3_{id}` |
+| 4 | 80 | Locked until T4 access granted by admin; then "The seam yields. You were expected." + END_ROD particles | `drowned_civ_tier4_{id}` |
+
+The lore fragment serves as the first-visit guard — `hasFragment()` returns immediately once granted.
+
+### Archive Recognition
+
+When a player discovers their first Tier 3 site, the system cross-checks their lore fragment progress:
+- `deep_archive_alpha` fragment count > 0 AND `cartographer` fragment count > 0 → grants `archive_of_descent_recognition` and marks `vestigium:recognition_achieved` BYTE
+
+Recognition is awarded once per player.
+
+### NPC Types
+
+Four NPC types spawn inside civilization sites. All are tagged via `vestigium:drowned_civ_npc` STRING PDC.
+
+| Type | Entity | Appearance | Interaction |
+|---|---|---|---|
+| `refugee` | Drowned | Named `§8Refugee` | 4-step progressive dialogue (per-site counter) |
+| `crafter` | Villager (Toolsmith) | Named `§3Drowned Crafter` | Native merchant GUI (4 offers: kelp→dried kelp, prismarine+emerald→nautilus shell, prismarine crystals→sea lantern, rare: 8 shells+16 emeralds→conduit) |
+| `archivist` | Villager (Librarian) | Named `§bArchivist` | Delivers lore text from `drowned_civilization/{siteId}_archive` |
+| `warden` | Drowned | Named `§4Door Warden` | Reports T4 unlock status |
+
+### The Current Engine (Tier 3 Special)
+
+A Tier 3 site with id `engine` applies passive buffs:
+- Water Breathing I (persistent, refreshed each 20 ticks)
+- Speed I (persistent, refreshed each 20 ticks)
+- 5% chance per tick to show Engine ambient message
+
+### Commands
+
+| Command | Permission | Description |
+|---|---|---|
+| `/vcivil site add <tier> <id> [name]` | `vestigium.ocean.admin` | Register site at your location |
+| `/vcivil site remove <id>` | `vestigium.ocean.admin` | Remove site |
+| `/vcivil site list` | `vestigium.ocean.admin` | List all sites |
+| `/vcivil npc spawn <type> <siteId>` | `vestigium.ocean.admin` | Spawn NPC at your location |
+| `/vcivil npc remove` | `vestigium.ocean.admin` | Remove nearest civ NPC within 5 blocks |
+| `/vcivil unlock t4 <player>` | `vestigium.ocean.admin` | Grant Tier 4 access to a player |
+| `/vcivil progress [player]` | `vestigium.ocean.admin` | Show player's site, T4, and recognition status |
+
+Persistence: `plugins/VestigiumOcean/drowned_civ.yml`.
+
+### PDC Keys (Player)
+
+| Key | Type | Content |
+|---|---|---|
+| `vestigium:civ_visited` | STRING | Comma-delimited site ids with T4-blocked messages shown |
+| `vestigium:civ_t4_unlocked` | BYTE | Set to 1 when T4 access granted |
+| `vestigium:recognition_achieved` | BYTE | Set after Archive Recognition |
+
+---
+
 ## Ocean Depth System
 
 `OceanDepthManager` applies pressure effects to players based on their depth below sea level (y=63):

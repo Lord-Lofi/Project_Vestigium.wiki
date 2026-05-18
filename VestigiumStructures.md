@@ -34,7 +34,17 @@ minY: 40
 maxY: 80
 ```
 
-Schematics are WorldEdit `.schem` files placed in `plugins/VestigiumStructures/schematics/`. **Note:** 35 of the 40 Cartographer Chain structures still need schematics built in-world.
+Schematics are placed in `plugins/VestigiumStructures/schematics/`. The loader supports three formats via `ClipboardFormats.findByFile()` (format is auto-detected):
+
+| Extension | Format | Source |
+|---|---|---|
+| `.schem` | Sponge v2/v3 NBT | WorldEdit 7+ `//schematic save` |
+| `.schematic` | Legacy MCEdit / WE6 NBT | Older schematics |
+| `.nbt` | Vanilla structure | Minecraft `/place template` |
+
+WorldEdit or FAWE must be installed as a soft dependency for schematic loading to activate. If neither is present, the registry still loads all YAML definitions normally — only physical placement is unavailable.
+
+**Note:** 35 of the 40 Cartographer Chain structures still need schematics built in-world.
 
 ---
 
@@ -47,6 +57,24 @@ String structureId = BlockStructureTag.get(chunk, x, y, z); // null if none
 BlockStructureTag.set(chunk, x, y, z, "ancient_guardian_chamber");
 BlockStructureTag.remove(chunk, x, y, z);
 ```
+
+---
+
+## Schematic Loading
+
+`SchematicManager` handles format-agnostic loading from `plugins/VestigiumStructures/schematics/`. It is only initialised when WorldEdit or FAWE is detected at startup.
+
+```java
+SchematicManager sm = plugin.getSchematicManager();
+if (sm != null) {
+    Optional<Clipboard> clip = sm.load("ancient_guardian_chamber");
+    clip.ifPresent(c -> plugin.getStructurePlacer().paste(c, targetLocation));
+}
+```
+
+`SchematicManager.load(structureId)` tries each supported extension in order (`.schem`, `.schematic`, `.nbt`) and uses `ClipboardFormats.findByFile()` for format detection. Loaded clipboards are not cached — each call reads from disk.
+
+`StructurePlacer.paste(Clipboard, Location)` opens a WorldEdit `EditSession`, builds a paste operation with `ClipboardHolder`, and calls `Operations.complete()`. The origin of the schematic (the clipboard's origin vector) is translated to match the target location. Paste runs synchronously on the server thread.
 
 ---
 
