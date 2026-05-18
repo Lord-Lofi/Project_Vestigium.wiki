@@ -328,6 +328,125 @@ Villager tagged with `vestigium:artificer` BYTE PDC. Mason profession, Plains ty
 
 ---
 
+## Relic Binding
+
+`RelicManager` — bind any item to a specific player so it persists through death and cannot be dropped or transferred.
+
+**PDC key:** `vestigium:relic_owner` STRING (player UUID) on item.
+
+**Behaviour:**
+- Bound items are removed from the death-drop list and cached in `relic_cache.yml` (serialised as `ItemStack.serialize()` maps).
+- On respawn the items are returned 5 ticks later (delayed to allow inventory init).
+- Other players cannot pick up a bound item lying on the ground.
+- Hopper/dispenser item movement is blocked for bound items.
+- Lore line added on bind: `§8✦ §6Relic §8— §7Bound to §f<playerName>`.
+
+| Command | Permission | Description |
+|---|---|---|
+| `/verelic bind [player]` | `vestigium.relic.admin` | Bind the target's held item (or your own if no player given) |
+| `/verelic unbind` | `vestigium.relic.admin` | Remove relic binding from held item |
+| `/verelic info` | — | Show binding status of held item |
+
+---
+
+## Shrine Blessings
+
+`ShrineBlessingManager` — register any block as a blessing shrine. Players right-click to receive a one-time buff with a per-shrine, per-player cooldown.
+
+**Shrine types:**
+
+| Type | Blessing | Cooldown |
+|---|---|---|
+| VALOR | Strength II (3 min) + Resistance I (3 min) | 30 min |
+| TIDE | Water Breathing (15 min) + Dolphin's Grace (5 min) | 20 min |
+| RESONANT | Night Vision (10 min) + darkness-resistance window (`vestigium:resonant_shrine_expire` LONG, 15 min) | 45 min |
+| GROWTH | Regeneration II (2 min) + Saturation (30s) | 25 min |
+| VOID | Slow Falling (5 min) + Resistance I (3 min) | 35 min |
+
+Cooldowns are stored as a single encoded STRING in player PDC (`vestigium:shrine_cd`) to avoid proliferating PDC keys.
+
+Persistence: `shrine_stations.yml` (block coordinate keys `"world:x:y:z"`).
+
+| Command | Permission | Description |
+|---|---|---|
+| `/veshrine set <type>` | `vestigium.shrine.admin` | Register the targeted block (up to 5 blocks away) as a shrine |
+| `/veshrine remove` | `vestigium.shrine.admin` | Unregister the targeted shrine block |
+| `/veshrine list` | `vestigium.shrine.admin` | List all registered shrines |
+| `/veshrine types` | — | List all shrine types and their blessings |
+
+---
+
+## Titan Bone Materials
+
+`TitanBoneManager` — 7 biome-specific rare crafting components dropped from mobs killed in matching biomes. Intended as ingredients for future Titan Gear, Waystone fuel, and other high-tier recipes.
+
+**PDC key:** `vestigium:titan_bone` STRING (bone type id) on item. All bones use BONE material.
+
+| Bone | CMD | Source Biome | Standard Mob |
+|---|---|---|---|
+| Amber Titan Bone | 60001 | Savanna / Plains | Zombie, Pillager |
+| Aqua Titan Bone | 60002 | Ocean / Beach | Drowned, Guardian, Elder Guardian |
+| Crimson Titan Bone | 60003 | Nether Wastes / Crimson Forest | Wither Skeleton |
+| Pale Titan Bone | 60004 | Desert / Badlands | Husk, Zombie |
+| Verdant Titan Bone | 60005 | Jungle | Ocelot, Parrot, Spider |
+| Crystal Titan Bone | 60006 | The End | Enderman |
+| Volcanic Titan Bone | 60007 | Basalt Deltas / Soul Sand Valley | Magma Cube |
+
+**Drop rates:**
+- Named Warden (`vestigium:named_warden` BYTE PDC): **10%** chance, random bone type.
+- Standard biome mob: **2%** chance.
+
+| Command | Permission | Description |
+|---|---|---|
+| `/vetitanbone list` | — | List all bone types and their source biomes |
+| `/vetitanbone give <type> [player]` | `vestigium.titanbone.admin` | Give a Titan Bone to a player |
+
+---
+
+## Divine Artifacts
+
+`DivineArtifactManager` — five powerful passive items. All stored with `vestigium:divine_artifact` STRING PDC (the artifact's id). A 20-tick passive task runs for all online players.
+
+| Artifact | Material | CMD | Ability |
+|---|---|---|---|
+| Undying Shield | Shield | 60008 | Survive a killing blow at 1 HP once per 10 min. Triggers TOTEM_OF_UNDYING particles + Resistance V (5s). |
+| Crown of Seasons | Golden Helmet | 60009 | While worn: Spring → Regen I, Summer → Strength I, Autumn → Fire Resistance, Winter → Resistance I. Refreshed every 20 ticks. |
+| Tide Caller's Pearl | Nautilus Shell | 60010 | **Passive:** Conduit Power while submerged and holding. **Active (right-click):** AoE Water Breathing (3 min) to all players within 5 blocks; costs 30 omen; 10-min item cooldown. |
+| Resonance Core | Echo Shard | 60011 | While held in the Deep Dark: AoE Regen I pulse to players within 8 blocks every 30 s. |
+| Void Compass | Compass | 60012 | **Passive:** sets `vestigium:void_compass` BYTE in player PDC while held (omen suppression hook). **Active (right-click):** displays current omen, effective omen, season, and tidal phase. |
+
+**PDC keys (player):**
+- `vestigium:undying_expire` LONG — Undying Shield recharge expiry timestamp.
+- `vestigium:resonance_core_pulse` LONG — last Resonance Core pulse timestamp.
+- `vestigium:void_compass` BYTE — set while Void Compass is held; cleared when not.
+- `vestigium:divine_artifact_cd` LONG — stored in item PDC for Tide Caller's Pearl active cooldown.
+
+| Command | Permission | Description |
+|---|---|---|
+| `/vedivine list` | — | List all divine artifact types |
+| `/vedivine give <type> [player]` | `vestigium.divine.admin` | Give a divine artifact to a player |
+
+---
+
+## Resonant Artifact
+
+`ResonantArtifactManager` — a passive sculk-bloom amplifier held in the Deep Dark.
+
+**Item:** Echo Shard, CMD 60013. **PDC:** `vestigium:resonant_artifact` BYTE on item.
+
+**Behaviour:** A 200-tick (10 s) repeating task checks all online players. If a player holds the artifact (main or off hand) while standing in a `DEEP_DARK` biome, there is a **25% chance** of triggering a sculk bloom burst:
+- Spawns 8 `SCULK_SOUL` particles at the player's location.
+- Plays `BLOCK_SCULK_SENSOR_CLICKING` (quiet, low pitch).
+- Sends `§9◈ §8The sculk stirs...` as an action bar message.
+
+**Player PDC flag:** `vestigium:resonant_artifact_held` BYTE — set to 1 while the artifact is held, cleared when not. `AncientCityEventManager` may read this key in future to boost its own bloom rate.
+
+| Command | Permission | Description |
+|---|---|---|
+| `/veresonant give [player]` | `vestigium.resonant.admin` | Give a Resonant Artifact to a player |
+
+---
+
 ## Placing Loot Chests
 
 Tag a chest after placing it (admin command or in-world with a permission-gated tool):

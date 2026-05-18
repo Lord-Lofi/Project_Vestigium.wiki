@@ -18,11 +18,52 @@ This chain means structure discovery → lore delivery → fragment grant → qu
 
 ## Cipher Fragments
 
-The cipher system gates access to the deepest lore content. Some lore entries require the player to hold a specific cipher fragment before the full text is revealed.
+Three civilization cipher items, each with a distinct glyph language:
 
-Example: `antecedent_vault.yml` requires the `antecedent_cipher` fragment. Players without it see only the sealed-vault message.
+| Cipher | Item | Glyph Set | Civilization |
+|---|---|---|---|
+| `RESONANT` | Echo Shard | Runic — `ᚠᚢᚦᚩᚱᚳᚷᚹ…` | Sculk / Ancient City |
+| `ANTECEDENT` | Amethyst Shard | Mathematical — `⊕∆∇∞∂⊛⋆…` | End / Antecedent |
+| `TIDAL` | Nautilus Shell | Wave — `≈≋≃∿∽≀∫…` | Ocean / Drowned |
 
-`CipherManager` tracks which fragments have cipher prerequisites and enforces the gate in `LoreDeliveryManager`.
+**Obtained via:** lore chain progression, quest rewards, rare mob drops (Warden 5%, Elder Guardian 3%, Wither Skeleton 2%), or admin `/vccipher give <player> <type>`.
+
+### Overlapping Symbol System
+
+Lore entries can contain sections in multiple scripts alongside a standard `main:` fallback. When a player reads a multi-script terminal:
+
+- Each script section whose cipher they **hold** is rendered with a styled header and readable text.
+- Each script section whose cipher they **lack** is rendered as its header + seeded garbled glyphs scaled to the text length — hinting that more content exists.
+- If the player holds **all three ciphers** and the entry has a `combined:` section, that unified transcription is shown instead.
+
+### Lore YAML Multi-Script Format
+
+```yaml
+main: |
+  Brief stub shown when no relevant cipher is held.
+
+resonant: |
+  Text readable with the Resonant Cipher.
+
+tidal: |
+  Text readable with the Tidal Cipher.
+
+antecedent: |
+  Text readable with the Antecedent Cipher.
+
+combined: |
+  Full unified text shown only when all three ciphers are held.
+```
+
+Entries without any cipher sub-sections fall back to the original binary gate behaviour (single cipher required, full `main:` text delivered).
+
+### Current Multi-Script Entries
+
+| Lore Key | Scripts Present |
+|---|---|
+| `deep_archive_alpha` | resonant + tidal + antecedent + combined |
+| `antecedent_vault` | antecedent + resonant |
+| `ancient_guardian_chamber` | resonant |
 
 ---
 
@@ -109,6 +150,19 @@ Per-structure key format: `<world>:<minX>:<minZ>` — processed at most once per
 | `/vcterminal set <type> <lore_key>` | `vestigium.terminal.admin` | Tag the lectern you are looking at |
 | `/vcterminal clear` | `vestigium.terminal.admin` | Remove tags from the lectern you are looking at |
 | `/vcterminal info` | `vestigium.terminal.admin` | Show the type and lore key of the lectern you are looking at |
+| `/vcterminal give <type> <lore_key> [player]` | `vestigium.terminal.admin` | Give a terminal designator item stamped with type + lore key |
+
+### Terminal Designator Items
+
+Each terminal type has a physical designator item with a reserved CMD slot for the resource pack:
+
+| Type | Base Material | CMD |
+|---|---|---|
+| `resonant` | Echo Shard | 40001 |
+| `end` | Amethyst Shard | 40002 |
+| `nether` | Nautilus Shell | 40003 |
+
+Hold the designator and right-click any Lectern to instantly register it — type and lore key are embedded in the item's PDC (`vestigium:terminal_designator_type` / `vestigium:terminal_designator_lore`). The item is not consumed.
 
 ---
 
